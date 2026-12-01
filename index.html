@@ -42,6 +42,25 @@
     .formulation > section { border-top: 1px solid var(--line); padding-top: .7rem; }
     .formulation p, .formulation li, .method-detail, .insight { font-size: .94rem; }
     .formula { color: var(--blue); font-weight: 650; margin: .35rem 0; }
+    .method-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: .5rem 1.25rem; }
+    .method-heading p { margin-top: .45rem; }
+    .dictionary-jump { display: inline-block; padding: .42rem .68rem; border: 1px solid var(--line); border-radius: .4rem; color: var(--blue); font-size: .85rem; font-weight: 700; text-underline-offset: .2em; }
+    .method-section { margin-top: 1.4rem; }
+    .method-section > h3 { font-size: 1.17rem; }
+    .method-objective { padding: .85rem 1rem; border-left: 3px solid var(--blue); background: #edf5f5; border-radius: 0 .5rem .5rem 0; }
+    .method-factors, .method-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .85rem 1.1rem; margin-top: .85rem; }
+    .method-factors section, .method-flow li { padding-top: .55rem; border-top: 1px solid var(--line); }
+    .method-factors h4 { margin: 0; font-size: .96rem; }
+    .method-flow { padding: 0; list-style-position: inside; }
+    .method-flow > li + li { margin-top: 0; }
+    .method-flow li::marker { color: var(--blue); font-weight: 750; }
+    .method-flow p { margin-top: .2rem; }
+    .method-costs { margin: .65rem 0 0; }
+    .method-costs > div { padding: .6rem .75rem; border-top: 1px solid var(--line); }
+    .method-costs dt { margin: 0; }
+    .method-costs dd { margin: .2rem 0 0; line-height: 1.5; color: var(--muted); }
+    .method-costs .net-savings { background: #edf5f5; }
+    .method-excel { padding: .85rem 1rem; border: 1px solid var(--line); border-radius: .5rem; }
     .download { display: inline-block; color: var(--blue); font-weight: 700; margin: .5rem 0 .25rem; text-underline-offset: .18em; }
     .table-wrap { overflow-x: auto; margin-top: .75rem; }
     table { border-collapse: collapse; width: 100%; font-size: .9rem; line-height: 1.4; }
@@ -169,6 +188,7 @@
       .pin-code { font-size: .65rem; }
       .takeaway { grid-template-columns: 1fr; padding: .9rem 1rem; }
       .formulation { grid-template-columns: 1fr; }
+      .method-factors, .method-flow { grid-template-columns: 1fr; }
       .tabs { gap: .15rem .25rem; }
       .tabs button { padding-inline: .5rem; }
     }
@@ -200,6 +220,7 @@
       <button type="button" id="tab-results" role="tab" aria-selected="false" aria-controls="results" tabindex="-1">Results</button>
       <button type="button" id="tab-insights" role="tab" aria-selected="false" aria-controls="insights" tabindex="-1">Insights &amp; limitations</button>
       <button type="button" id="tab-solver" role="tab" aria-selected="false" aria-controls="solver" tabindex="-1">Live solver</button>
+      <button type="button" id="tab-dictionary" role="tab" aria-selected="false" aria-controls="dictionary" tabindex="-1">Data dictionary</button>
     </div>
 
     <section id="problem" class="tab-panel story" role="tabpanel" aria-labelledby="tab-problem" tabindex="0">
@@ -216,51 +237,96 @@
     </section>
 
     <section id="method" class="tab-panel story" role="tabpanel" aria-labelledby="tab-method" tabindex="0">
-      <h2>Optimization formulation</h2>
-      <p>The Python model combines mixed-integer planning, built in PuLP and solved with HiGHS, with day-by-day dispatch decisions for simulated disruptions.</p>
-      <div class="formulation">
-        <section>
-          <h3>Decisions</h3>
-          <ul>
-            <li>Assign whole aircraft of each spare type to home hubs each month.</li>
-            <li>Each day, decide how many available spares of each type to reposition to another hub or an eligible rental site, and allocate expected disruption coverage.</li>
-          </ul>
-        </section>
-        <section>
-          <h3>Objective</h3>
-          <p>Minimize expected cost. The solver weighs the cost of stationing and moving spares against the savings from covering a disruption instead of canceling.</p>
+      <div class="method-heading">
+        <div>
+          <h2>How the model works</h2>
+          <p>The Python model combines mixed-integer planning, built in PuLP and solved with HiGHS, with day-by-day dispatch decisions for simulated disruptions.</p>
+        </div>
+        <a class="dictionary-jump" id="method-dictionary-link" href="#dictionary">Open the Data dictionary</a>
+      </div>
+      <section class="method-section method-detail">
+        <h3>Optimization formulation</h3>
+        <div class="method-objective">
+          <p><strong>Objective</strong></p>
+          <p>Minimize cost.</p>
           <p class="formula">Minimize stationing and move costs − expected net savings from coverage</p>
-          <p>Coverage costs include dispatch, passenger delay, and seats lost when the replacement is too small. The annual simulation also reports fleet holding costs.</p>
-        </section>
-        <section>
-          <h3>Constraints</h3>
-          <ul>
-            <li>Fixed fleet mix and finite hangar slots at hubs and rental sites.</li>
-            <li>Moves conserve aircraft by type. Maintenance and time in transit reduce available spare capacity.</li>
-            <li>Coverage is limited by disruption demand and spare capacity. Dispatch options must satisfy aircraft range, airport suitability, and response-time limits, and cost less than canceling.</li>
-          </ul>
-        </section>
-        <section>
-          <h3>Data and assumptions</h3>
-          <ul>
-            <li>Schedules, fleet reliability, and seasonal weather estimate where and when disruptions occur. The model calibrates hub rates to the team’s Excel inputs.</li>
-            <li>Hangar slots and aircraft limits determine feasible assignments. Ferry costs, passenger delay, and cancellation costs determine which coverage options save money.</li>
-          </ul>
-        </section>
-      </div>
-      <div class="story-section method-detail">
-        <h3>Monthly bases, daily moves, and event dispatches</h3>
-        <ul>
-          <li><strong>Monthly home bases.</strong> The planner uses seasonal average demand and the cost of moving from the previous bases to set each spare’s home hub.</li>
-          <li><strong>Daily repositioning.</strong> The forecast policy follows the new home-base plan at the start of each month, subject to aircraft availability. On other days, HiGHS decides where to place available spares using today’s conditions and a 72-hour forecast. Only today’s positioning decision takes effect.</li>
-          <li><strong>Dispatch for individual disruptions.</strong> Each simulated day, the dispatch rule ranks feasible spare-and-event matches by modeled savings. It assigns the best remaining matches first, with at most one event covered per available spare that day.</li>
-        </ul>
-      </div>
-      <div class="story-section method-detail">
+        </div>
+        <div class="method-factors">
+          <section>
+            <h4>Decisions</h4>
+            <ul>
+              <li>Assign whole aircraft of each spare type to home hubs each month.</li>
+              <li>Choose daily repositioning to hubs or rental sites and allocate expected disruption coverage.</li>
+            </ul>
+          </section>
+          <section>
+            <h4>Constraints</h4>
+            <ul>
+              <li>Fleet counts by aircraft type stay fixed, and hangar slots are limited. Maintenance and transit reduce spare capacity.</li>
+              <li>Coverage is limited by demand, spare availability, aircraft range, airport suitability, and response time. It must cost less than canceling.</li>
+            </ul>
+          </section>
+          <section>
+            <h4>Data and assumptions</h4>
+            <ul>
+              <li>Schedules, reliability, and seasonal weather estimate disruptions. Hub rates are calibrated to the team’s Excel inputs.</li>
+              <li>Ferry, delay, and cancellation costs help determine which coverage options save money.</li>
+            </ul>
+          </section>
+        </div>
+      </section>
+      <section class="method-section method-detail">
+        <h3>From the monthly plan to an individual dispatch</h3>
+        <ol class="method-flow">
+          <li><strong>Set monthly home bases</strong><p>Use seasonal average demand and the cost of moving from the previous bases to assign each spare a home hub.</p></li>
+          <li><strong>Reposition day by day</strong><p>Start each month from the home-base plan, subject to availability. On other days, HiGHS uses current conditions and a 72-hour forecast. Only today’s positioning decision takes effect.</p></li>
+          <li><strong>Dispatch for disruptions</strong><p>Within each simulated day, rank feasible spare-and-event matches by savings. Assign the best remaining matches first, up to one event per available spare.</p></li>
+        </ol>
+      </section>
+      <section class="method-section method-detail">
+        <h3>How the Python model calculates cost</h3>
+        <dl class="method-costs">
+          <div>
+            <dt class="formula">Cancellation cost = affected flight legs × estimated passengers per leg × modeled cost per passenger</dt>
+            <dd>The per-passenger estimate includes passenger care, a share of lost fare revenue, a goodwill allowance, and expected compensation where applicable.</dd>
+          </div>
+          <div>
+            <dt class="formula">Coverage cost = dispatch ferry cost + passenger delay cost + seat shortage cost + extra operating cost</dt>
+            <dd>Ferry cost depends on flying time and the aircraft’s hourly cost. Delay cost grows with response time and passenger count. Costs can rise when the spare has too few seats or a higher hourly operating cost.</dd>
+          </div>
+          <div class="net-savings">
+            <dt class="formula">Net savings from coverage = cancellation cost − coverage cost</dt>
+            <dd>Only feasible matches with positive savings are eligible for dispatch.</dd>
+          </div>
+          <div>
+            <dt class="formula">Total cost = holding + standby crew + repositioning + hangar rent + coverage + uncovered cancellations</dt>
+            <dd>The annual totals add these costs across the simulated days. The planning objective also uses a separate move penalty to discourage repositioning.</dd>
+          </div>
+        </dl>
+      </section>
+      <section class="method-section method-detail method-excel">
         <h3>Excel Solver workbook</h3>
-        <p>The original workbook has Excel Solver configured on each month tab. Its changing cells cover hub allocations, moves into hubs, and narrowbody and widebody event coverage. Solver minimizes total operating cost in cell B36, subject to spare counts, hangar capacity, and coverage limits. The next tab uses the Python simulation results.</p>
+        <p>Excel Solver is configured on each month tab. Its changing cells cover hub allocations, moves into hubs, and narrowbody and widebody event coverage. It minimizes total operating cost in B36 within the workbook’s spare counts, hangar capacity, and coverage limits. The Results tab uses the Python simulation.</p>
         <a class="download" href="airline-optimization-model.xlsx" download="Airline Optimization Revised.xlsx">Download the Excel Solver model (.xlsx)</a>
-      </div>
+        <details class="calendar-detail">
+          <summary>Worked cost example from January</summary>
+          <div class="table-wrap">
+            <table>
+              <caption>January tab, cells B30–B36</caption>
+              <thead><tr><th scope="col">Workbook label</th><th scope="col">Cell</th><th scope="col" class="number">Modeled cost (USD)</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Monthly Standby Crew Cost</th><td>B30</td><td class="number">$719,200.00</td></tr>
+                <tr><th scope="row">Ferry Cost</th><td>B31</td><td class="number">$83,553.95</td></tr>
+                <tr><th scope="row">Monthly Airplane Storage Cost</th><td>B32</td><td class="number">$4,073,400.00</td></tr>
+                <tr><th scope="row">Cost of Covering Events</th><td>B33</td><td class="number">$2,513,183.60</td></tr>
+                <tr><th scope="row">Uncovered Cancellation Cost</th><td>B34</td><td class="number">$1,752,934.61</td></tr>
+              </tbody>
+              <tfoot><tr><th scope="row">Total Operating Cost</th><td>B36</td><td class="number"><strong>$9,142,272.16</strong></td></tr></tfoot>
+            </table>
+          </div>
+          <p class="result-note">Excel adds the five cost lines in B30–B34. The result in B36 is the objective Solver minimizes for January.</p>
+        </details>
+      </section>
     </section>
 
     <section id="results" class="tab-panel" role="tabpanel" aria-labelledby="tab-results" tabindex="0">
@@ -405,6 +471,45 @@
       </div>
       <p class="result-note">This classroom exercise checks all 32 combinations of five recorded actions. In the full model, HiGHS plans where to position spares and the daily simulation assigns them to disruptions in order of modeled savings.</p>
     </section>
+
+    <section id="dictionary" class="tab-panel story" role="tabpanel" aria-labelledby="tab-dictionary" tabindex="0">
+      <h2>Data dictionary</h2>
+      <div class="table-wrap">
+        <table>
+          <caption>Aviation terms</caption>
+          <thead><tr><th scope="col">Term</th><th scope="col">What it means</th><th scope="col">Where it appears</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Tail spare (spare aircraft)</th><td>An individual aircraft held in reserve to replace a scheduled aircraft when needed. It is assigned a home hub and can cover a disruption there or be sent to another airport. Spare counts vary by airline. This model assumes eight spares, four narrowbodies and four widebodies.</td><td>Problem and Results</td></tr>
+            <tr><th scope="row">Narrowbody / widebody</th><td>A narrowbody typically has one passenger aisle, like the A321. A widebody typically has two, like the 787-8. The model uses aircraft-specific seat counts and checks whether an airport can handle a widebody.</td><td>Methodology and Excel</td></tr>
+            <tr><th scope="row">Hub</th><td>An airport where an airline concentrates flights and connections. In this model, six hubs are eligible to serve as home bases for spares.</td><td>Results · Monthly home bases</td></tr>
+            <tr><th scope="row">Hangar / hangar slot</th><td>A hangar is a building where aircraft can be stored. One hangar slot is space for one aircraft.</td><td>Methodology and Excel</td></tr>
+            <tr><th scope="row">Home base</th><td>The hub where a spare is assigned to be based for a given month.</td><td>Results · Monthly home bases</td></tr>
+            <tr><th scope="row">Ferry flight</th><td>A flight to move the aircraft itself, typically without passengers. The model includes ferry costs when repositioning a spare and when flying it to another airport to cover a disruption.</td><td>Methodology · Cost calculations</td></tr>
+            <tr><th scope="row">Standby crew / scheduled crew</th><td>A standby crew is held available to step in when needed. A scheduled crew is already assigned to operate a planned flight. The model includes the cost of keeping standby crews available for spares.</td><td>Excel · Monthly Standby Crew Cost</td></tr>
+            <tr><th scope="row">Repositioning / dispatch</th><td>Repositioning changes where a spare is stationed. A dispatch sends it to another airport to cover a specific disruption. When the spare is already at the affected airport, the simulation records coverage at base.</td><td>Results · Daily calendar</td></tr>
+            <tr><th scope="row">Spare replacement</th><td>An available spare can cover one disruption per simulated day. It can be a different aircraft type if it meets the range, airport, and response-time limits and costs less than canceling. On March 10 in the simulation, an A319 at ORD covered a disruption involving a 737-800 there.</td><td>Methodology and Live solver</td></tr>
+            <tr><th scope="row">Passenger spill</th><td>Passengers the replacement aircraft cannot seat. When expected passengers exceed the spare’s seats, the difference is the spill. The model includes that shortfall in the cost of coverage.</td><td>Methodology · Coverage cost</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-wrap story-section">
+        <table>
+          <caption>Excel labels</caption>
+          <thead><tr><th scope="col">Workbook label</th><th scope="col">What it means</th><th scope="col">January tab</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Available Spares</th><td>The number of aircraft of each type available to assign across hubs.</td><td>I2</td></tr>
+            <tr><th scope="row">Hangar Capacity Limit</th><td>The maximum number of spare aircraft each hub can store, measured in aircraft slots.</td><td>A9</td></tr>
+            <tr><th scope="row">Disruption Events</th><td>The expected number of disruptions at each hub that may require a replacement aircraft, measured in events per month.</td><td>S3</td></tr>
+            <tr><th scope="row">Widebody Share</th><td>The percentage of expected disruption events at a hub involving a widebody aircraft.</td><td>S4</td></tr>
+            <tr><th scope="row">Events / Spare</th><td>How many disruptions one spare can cover in the month, given its modeled availability and time needed per event.</td><td>AB2</td></tr>
+            <tr><th scope="row">Spares Moved In</th><td>The number of spares of each aircraft type repositioned into each hub for the month.</td><td>A12</td></tr>
+            <tr><th scope="row">Ferry Cost</th><td>The modeled cost of flying spares to their new hubs when repositioning them, in dollars.</td><td>A31</td></tr>
+            <tr><th scope="row">Uncovered Cancellation Cost</th><td>The modeled cost associated with disruptions that a spare cannot cover, in dollars.</td><td>A34</td></tr>
+            <tr><th scope="row">Total Operating Cost</th><td>The sum of standby crew, ferry, storage, coverage, and uncovered cancellation costs for the month. Excel Solver minimizes this amount.</td><td>A36</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
   </main>
 
   <script src="daily-calendar-data.js"></script>
@@ -424,6 +529,12 @@
     for (const tab of tabs) {
       tab.addEventListener("click", () => selectTab(tab));
     }
+
+    document.getElementById("method-dictionary-link").addEventListener("click", (event) => {
+      event.preventDefault();
+      selectTab(document.getElementById("tab-dictionary"));
+      document.getElementById("dictionary").focus();
+    });
 
     tabList.addEventListener("keydown", (event) => {
       const current = tabs.indexOf(event.target);
