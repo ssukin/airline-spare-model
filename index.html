@@ -200,7 +200,6 @@
     .game-speech::before { content: ""; position: absolute; left: -.34rem; top: calc(50% - .33rem); width: .6rem; height: .6rem; transform: rotate(45deg); border-bottom: 1px solid var(--line); border-left: 1px solid var(--line); background: var(--paper); }
     .game-tip-title { color: var(--blue); font-size: .79rem; font-weight: 750; }
     .game-hint { font-size: .9rem; }
-    .game-location { display: flex; align-items: center; gap: .35rem; margin-top: .55rem; color: var(--muted); font-size: .85rem; }
     .game-hangar { position: relative; display: inline-block; flex: none; width: 1.3rem; height: 1rem; vertical-align: -.15em; }
     .game-hangar::before { content: ""; position: absolute; inset: 0; background: #aed9d3; clip-path: polygon(0 36%, 50% 0, 100% 36%, 100% 100%, 0 100%); }
     .game-hangar::after { content: ""; position: absolute; inset: .42rem .2rem .06rem; border-radius: .08rem; background: repeating-linear-gradient(#45616a 0 1px, #d8e8e8 1px 2px); }
@@ -629,6 +628,7 @@
       <h2>Where’s the spare?</h2>
       <p>One backup plane. Two hubs. Three rounds. Pick where to park the spare before you find out which airport needs it. The fewer coins you spend, the better.</p>
       <p class="game-rules">First choice is free. Changing hubs between rounds costs 2 coins. Flying in a spare for one flight costs 3 coins. Canceling costs 6 coins.</p>
+      <p class="game-best-note">The best score uses only the breakdowns you’ve seen, with hindsight.</p>
       <div class="game-layout" id="game-layout" hidden>
         <div class="game-board" id="game-board">
           <div class="game-bar">
@@ -639,7 +639,6 @@
             <div class="game-meter"><span aria-hidden="true">🪙</span><div><p id="game-player-label">Your coins spent</p><output id="game-score" aria-labelledby="game-player-label"></output></div></div>
             <div class="game-meter"><span aria-hidden="true">🏆</span><div><p id="game-best-label">Best possible so far</p><output id="game-best-score" aria-labelledby="game-best-label"></output></div></div>
           </div>
-          <p class="game-best-note">The best score uses only the breakdowns you’ve seen, with hindsight.</p>
           <div class="game-tip" role="group" aria-labelledby="game-tip-title">
             <span class="game-tip-icon" id="game-tip-icon" data-speaker="neighbor" aria-hidden="true"></span>
             <div class="game-speech">
@@ -647,7 +646,6 @@
               <p id="game-hint" class="game-hint"></p>
             </div>
           </div>
-          <p class="game-location" id="game-location" hidden><span class="game-hangar" aria-hidden="true"></span><span id="game-base-label"></span></p>
           <p id="game-message" class="game-message" role="status" tabindex="-1" hidden></p>
           <div id="game-parking" class="game-actions" role="group" aria-label="Choose a home hub">
             <button type="button" class="playback" data-hub="Charlotte"><span class="game-hangar" aria-hidden="true"></span> <span class="game-choice-label">Park in Charlotte · 0 coins</span></button>
@@ -1126,8 +1124,6 @@
     const gameHint = document.querySelector("#game-hint");
     const gameTipTitle = document.querySelector("#game-tip-title");
     const gameTipIcon = document.querySelector("#game-tip-icon");
-    const gameLocation = document.querySelector("#game-location");
-    const gameBaseLabel = document.querySelector("#game-base-label");
     const gameMessage = document.querySelector("#game-message");
     const gameParking = document.querySelector("#game-parking");
     const gameParkingButtons = gameParking.querySelectorAll("button");
@@ -1229,9 +1225,6 @@
     function updateGameStatus() {
       gameScore.textContent = coinText(game.spent);
       gameBestScore.textContent = coinText(bestGamePlan(game.revealed).spent);
-      gameLocation.hidden = !game.base;
-      gameLocation.dataset.hub = game.base;
-      gameBaseLabel.textContent = game.base ? `Spare based in ${game.base}` : "";
       renderGamePath();
     }
 
