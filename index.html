@@ -28,8 +28,9 @@
     .tabs { display: flex; flex-wrap: wrap; gap: .15rem .5rem; margin: 1.35rem 0 1rem; border-bottom: 1px solid #aebdc7; }
     .tabs button { border: 0; border-bottom: 3px solid transparent; padding: .65rem .75rem; background: transparent; color: var(--muted); cursor: pointer; font: inherit; font-weight: 650; text-align: left; }
     .tabs button[aria-selected="true"] { color: var(--blue); border-bottom-color: var(--blue); }
-    .tabs.method-tabs { margin: 0 0 1rem; border-bottom-color: var(--line); }
-    .method-tabs button { font-size: .9rem; }
+    .tabs.subtabs { margin: 0 0 1rem; border-bottom-color: var(--line); }
+    .subtabs button { font-size: .9rem; }
+    .tabs.results-subtabs { margin-top: 1rem; }
     .tabs button:focus-visible, a:focus-visible, [role="tabpanel"]:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
     .tab-panel { margin-bottom: 1rem; }
     .story { background: var(--paper); border: 1px solid var(--line); border-radius: .85rem; padding: clamp(1rem, 3vw, 1.8rem); }
@@ -75,6 +76,7 @@
     th { font-weight: 650; }
     thead { background: #edf3f6; }
     .number { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .result-plan-model { display: block; margin-top: .15rem; color: var(--muted); font-size: .78rem; font-weight: 600; }
     .result-note { margin-top: .6rem; font-size: .85rem; color: var(--muted); }
     .chart { margin: .75rem 0 0; }
     .chart figcaption { margin-top: .5rem; max-width: 82ch; color: var(--muted); font-size: .86rem; line-height: 1.5; }
@@ -319,7 +321,7 @@
     </section>
 
     <section id="method" class="tab-panel story" role="tabpanel" aria-labelledby="tab-method">
-      <div class="tabs method-tabs" id="method-tabs" role="tablist" aria-label="Methodology sections" hidden>
+      <div class="tabs subtabs" id="method-tabs" role="tablist" aria-label="Methodology sections" hidden>
         <button type="button" id="tab-method-model" role="tab" aria-selected="true" aria-controls="method-model">How the model works</button>
         <button type="button" id="tab-dictionary" role="tab" aria-selected="false" aria-controls="dictionary" tabindex="-1">Data dictionary</button>
       </div>
@@ -456,91 +458,98 @@
     </section>
 
     <section id="results" class="tab-panel" role="tabpanel" aria-labelledby="tab-results" tabindex="0">
-      <h2 class="results-heading">Python model results</h2>
-      <p class="source">The separate Excel Solver model optimizes monthly hub assignments and is available under Methodology. The map, grid, and calendar below all use the Python model.</p>
-      <div class="takeaway" aria-label="Off-site dispatches in Run 5">
-        <p class="amount">729</p>
-        <div>
-          <p><strong>Dispatches to another airport in Run 5 with forecast repositioning</strong></p>
-          <p>Spares covered 1,711 of 2,746 disruptions in that scenario. With monthly bases alone, they made 726 off-site dispatches. With fixed bases, they made 714.</p>
-        </div>
-      </div>
-
-    <section class="panel" aria-labelledby="allocation-heading">
-      <div class="panel-header">
-        <h3 id="allocation-heading">Planned monthly home bases</h3>
-        <div class="map-controls">
-          <label class="month-control" for="month">Month
-            <select id="month">
-              <option value="0">January</option><option value="1">February</option>
-              <option value="2">March</option><option value="3">April</option>
-              <option value="4">May</option><option value="5" selected>June</option>
-              <option value="6">July</option><option value="7">August</option>
-              <option value="8">September</option><option value="9">October</option>
-              <option value="10">November</option><option value="11">December</option>
-            </select>
-          </label>
-          <button type="button" id="playback" class="playback" aria-controls="hub-map hub-list" hidden>Play year</button>
-        </div>
-      </div>
-      <div class="allocation">
-        <div class="map-side">
-          <div class="map" id="hub-map" aria-hidden="true">
-            <canvas id="base-map" width="1280" height="616"></canvas>
-          </div>
-        </div>
-        <ul id="hub-list" class="hub-list" aria-label="Spare aircraft by home hub"></ul>
-      </div>
-      <p id="changes" class="changes" role="status"></p>
-      <p id="dispatch-count" class="dispatch-count"></p>
-      <noscript>Enable JavaScript to explore the monthly hub assignments.</noscript>
-    </section>
-      <p class="source">The map and grid show Python’s planned monthly home bases. The dispatch count sums the daily records for the selected month in Run 5. Sources are the Python dashboard’s Home Bases, Daily, and Scenarios exports.</p>
-      <div class="story chart-panel">
-        <h3>Home bases by aircraft and month</h3>
-        <p class="result-note">Five spares keep the same home hub all year. Shaded cells mark months when a spare changes hubs.</p>
-        <div class="table-wrap" tabindex="0" role="region" aria-label="Full-year home-base chart">
-          <table class="home-grid" id="home-grid" aria-label="Home bases by aircraft and month"></table>
-        </div>
-      </div>
-      <section class="story chart-panel results-daily" aria-labelledby="daily-calendar-heading">
-        <div class="calendar-header">
-          <h3 id="daily-calendar-heading">Day-by-day spare aircraft calendar</h3>
-          <div class="map-controls">
-            <label class="month-control" for="calendar-range">Calendar view <select id="calendar-range"></select></label>
-            <button type="button" id="calendar-playback" class="playback" aria-controls="calendar-chart calendar-details" hidden>Play year</button>
-          </div>
-        </div>
-        <p class="result-note">The calendar shows the daily simulation, including temporary repositioning beyond the monthly home-base plan and dispatches to cover individual disruptions.</p>
-        <p class="result-note">Color shows where each aircraft was based that day. Each dark tick marks a dispatch to another airport. Choose a month for exact dates or view the full year for context.</p>
-        <div class="chart-legend calendar-key" aria-label="Location and dispatch legend">
-          <span data-location="DFW">DFW</span><span data-location="CLT">CLT</span><span data-location="ORD">ORD</span>
-          <span data-location="MIA">MIA</span><span data-location="PHL">PHL</span><span data-location="PHX">PHX</span>
-          <span data-location="Rental">Rented hangar</span><span data-location="Maintenance">Maintenance base</span>
-          <span data-location="Dispatch">Dispatched</span>
-        </div>
-        <div id="calendar-scroll" class="calendar-scroll" tabindex="0" role="region" aria-label="Spare aircraft timeline">
-          <div id="calendar-chart" class="calendar-chart" aria-hidden="true"></div>
-        </div>
-        <div class="chart-legend" aria-label="Storm legend"><span data-storm="Winter">Winter storm</span><span data-storm="Convective">Convective storm</span><span data-storm="Tropical">Tropical storm</span></div>
-        <details class="calendar-detail">
-          <summary id="calendar-details-heading">Dispatch dates and destinations</summary>
-          <ul id="calendar-details"></ul>
-        </details>
-        <p class="source">Recreated from the team dashboard’s Calendar and Storms exports for simulation run 2027.</p>
-      </section>
+      <h2 class="results-heading">Results</h2>
       <div class="story chart-panel">
         <div class="table-wrap">
-          <table>
+          <table aria-describedby="results-cost-note">
             <caption>Average annual cost across five simulations</caption>
             <thead><tr><th scope="col">Plan</th><th scope="col" class="number">Annual cost</th><th scope="col" class="number">Savings vs. fixed</th></tr></thead>
             <tbody>
               <tr><th scope="row">Best fixed bases + daily dispatch</th><td class="number">$262.09M</td><td class="number">Baseline</td></tr>
-              <tr><th scope="row">Monthly bases + daily dispatch</th><td class="number">$260.52M</td><td class="number">$1.57M</td></tr>
-              <tr><th scope="row">Monthly bases + daily dispatch + forecast repositioning</th><td class="number">$260.41M</td><td class="number">$1.69M</td></tr>
+              <tr><th scope="row">Monthly bases + daily dispatch<span class="result-plan-model">Excel Solver’s monthly planning approach</span></th><td class="number">$260.52M</td><td class="number">$1.57M</td></tr>
+              <tr><th scope="row">Monthly bases + daily dispatch + forecast repositioning<span class="result-plan-model">Python’s daily optimization</span></th><td class="number">$260.41M</td><td class="number">$1.69M</td></tr>
             </tbody>
           </table>
         </div>
+        <p class="source" id="results-cost-note">Python evaluated the costs for all three plans across five runs. Row 2 tests the Excel Solver workbook’s monthly approach using Python’s own monthly home-base assignments. Row 3 adds Python’s daily forecast repositioning.</p>
+      </div>
+      <div class="tabs subtabs results-subtabs" id="results-view-tabs" role="tablist" aria-label="Results chart views" hidden>
+        <button type="button" id="tab-results-monthly" role="tab" aria-selected="true" aria-controls="results-monthly">Monthly planning · Excel Solver approach</button>
+        <button type="button" id="tab-results-daily" role="tab" aria-selected="false" aria-controls="results-daily-view" tabindex="-1">Daily simulation · Python</button>
+      </div>
+      <div id="results-monthly" role="tabpanel" aria-labelledby="tab-results-monthly" tabindex="0">
+        <section class="panel" aria-labelledby="allocation-heading">
+          <div class="panel-header">
+            <h3 id="allocation-heading">Planned monthly home bases</h3>
+            <div class="map-controls">
+              <label class="month-control" for="month">Month
+                <select id="month">
+                  <option value="0">January</option><option value="1">February</option>
+                  <option value="2">March</option><option value="3">April</option>
+                  <option value="4">May</option><option value="5" selected>June</option>
+                  <option value="6">July</option><option value="7">August</option>
+                  <option value="8">September</option><option value="9">October</option>
+                  <option value="10">November</option><option value="11">December</option>
+                </select>
+              </label>
+              <button type="button" id="playback" class="playback" aria-controls="hub-map hub-list" hidden>Play year</button>
+            </div>
+          </div>
+          <div class="allocation">
+            <div class="map-side">
+              <div class="map" id="hub-map" aria-hidden="true">
+                <canvas id="base-map" width="1280" height="616"></canvas>
+              </div>
+            </div>
+            <ul id="hub-list" class="hub-list" aria-label="Spare aircraft by home hub"></ul>
+          </div>
+          <p id="changes" class="changes" role="status"></p>
+          <p id="dispatch-count" class="dispatch-count"></p>
+          <noscript>Enable JavaScript to explore the monthly hub assignments.</noscript>
+        </section>
+        <p class="source">The map and grid show Python’s planned monthly home bases. The dispatch count sums the daily records for the selected month in Run 5. Sources are the Python dashboard’s Home Bases, Daily, and Scenarios exports.</p>
+        <div class="story chart-panel">
+          <h3>Home bases by aircraft and month</h3>
+          <p class="result-note">Five spares keep the same home hub all year. Shaded cells mark months when a spare changes hubs.</p>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Full-year home-base chart">
+            <table class="home-grid" id="home-grid" aria-label="Home bases by aircraft and month"></table>
+          </div>
+        </div>
+      </div>
+      <div id="results-daily-view" role="tabpanel" aria-labelledby="tab-results-daily" tabindex="0">
+        <div class="takeaway" aria-label="Off-site dispatches in Run 5">
+          <p class="amount">729</p>
+          <div>
+            <p><strong>Dispatches to another airport in Run 5 with forecast repositioning</strong></p>
+            <p>Spares covered 1,711 of 2,746 disruptions in that scenario. With monthly bases alone, they made 726 off-site dispatches. With fixed bases, they made 714.</p>
+          </div>
+        </div>
+        <section class="story chart-panel results-daily" aria-labelledby="daily-calendar-heading">
+          <div class="calendar-header">
+            <h3 id="daily-calendar-heading">Day-by-day spare aircraft calendar</h3>
+            <div class="map-controls">
+              <label class="month-control" for="calendar-range">Calendar view <select id="calendar-range"></select></label>
+              <button type="button" id="calendar-playback" class="playback" aria-controls="calendar-chart calendar-details" hidden>Play year</button>
+            </div>
+          </div>
+          <p class="result-note">The calendar shows the daily simulation, including temporary repositioning beyond the monthly home-base plan and dispatches to cover individual disruptions.</p>
+          <p class="result-note">Color shows where each aircraft was based that day. Each dark tick marks a dispatch to another airport. Choose a month for exact dates or view the full year for context.</p>
+          <div class="chart-legend calendar-key" aria-label="Location and dispatch legend">
+            <span data-location="DFW">DFW</span><span data-location="CLT">CLT</span><span data-location="ORD">ORD</span>
+            <span data-location="MIA">MIA</span><span data-location="PHL">PHL</span><span data-location="PHX">PHX</span>
+            <span data-location="Rental">Rented hangar</span><span data-location="Maintenance">Maintenance base</span>
+            <span data-location="Dispatch">Dispatched</span>
+          </div>
+          <div id="calendar-scroll" class="calendar-scroll" tabindex="0" role="region" aria-label="Spare aircraft timeline">
+            <div id="calendar-chart" class="calendar-chart" aria-hidden="true"></div>
+          </div>
+          <div class="chart-legend" aria-label="Storm legend"><span data-storm="Winter">Winter storm</span><span data-storm="Convective">Convective storm</span><span data-storm="Tropical">Tropical storm</span></div>
+          <details class="calendar-detail">
+            <summary id="calendar-details-heading">Dispatch dates and destinations</summary>
+            <ul id="calendar-details"></ul>
+          </details>
+          <p class="source">Recreated from the team dashboard’s Calendar and Storms exports for simulation run 2027.</p>
+        </section>
       </div>
     </section>
 
@@ -717,6 +726,7 @@
 
     connectTabs(document.getElementById("project-tabs"));
     connectTabs(document.getElementById("method-tabs"));
+    connectTabs(document.getElementById("results-view-tabs"));
 
     function addElement(parent, tag, text = "", className = "") {
       const element = document.createElement(tag);
