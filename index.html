@@ -38,6 +38,12 @@
     .story ul { margin: .4rem 0 0; padding-left: 1.15rem; }
     .story li + li { margin-top: .3rem; }
     .story-section { margin-top: 1.05rem; }
+    .problem-cartoon { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.3rem, 1.4vw, .75rem); max-width: 48rem; margin-top: .75rem; }
+    .problem-cartoon figure { margin: 0; padding: .45rem .5rem .6rem; border: 1px solid var(--line); border-radius: .5rem; background: #eef6f7; }
+    .cartoon-art { aspect-ratio: 1; background: url("spare-plane-cartoon-v2.png") no-repeat 0% 50% / 300% 100%; }
+    .cartoon-art[data-scene="spare-departs"] { background-position-x: 100%; }
+    .cartoon-art[data-scene="passengers-board"] { background-position-x: 50%; }
+    .problem-cartoon figcaption { color: #284656; text-align: center; font-size: clamp(.75rem, 1.8vw, .92rem); font-weight: 650; line-height: 1.3; }
     .formulation { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem 1.4rem; margin-top: 1rem; }
     .formulation > section { border-top: 1px solid var(--line); padding-top: .7rem; }
     .formulation p, .formulation li, .method-detail, .insight { font-size: .94rem; }
@@ -73,6 +79,23 @@
     .result-note { margin-top: .6rem; font-size: .85rem; color: var(--muted); }
     .chart { margin: .75rem 0 0; }
     .chart figcaption { margin-top: .5rem; max-width: 82ch; color: var(--muted); font-size: .86rem; line-height: 1.5; }
+    .insight-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; margin: .85rem 0 0; }
+    .insight-card { display: flex; flex-direction: column; align-items: flex-start; padding: .85rem .9rem; border: 1px solid var(--line); border-radius: .55rem; background: #eef6f6; }
+    .insight-card h3 { margin: 0; font-size: .88rem; }
+    .story .insight-value { margin: .2rem 0 .3rem; color: var(--blue); font-size: clamp(1.75rem, 4.5vw, 3.1rem); font-weight: 760; line-height: 1; letter-spacing: -.055em; }
+    .insight-copy, .insight-foot { font-size: .83rem; }
+    .insight-copy { padding-bottom: .6rem; }
+    .insight-foot { margin-top: auto; color: #355064; }
+    .insight-runs { display: flex; gap: .22rem; margin: auto 0 .35rem; }
+    .insight-runs span { width: 1.15rem; height: .4rem; border-radius: .15rem; background: var(--blue); }
+    .insight-runs .run-cost-up { background: #ac5e3a; }
+    .insight-runs + .insight-foot { margin-top: 0; }
+    .insight-card.forecast { background: #fbf4ee; }
+    .forecast .insight-value { color: #8c492c; }
+    .insight-card.limit { color: #f3f8fa; background: #173749; }
+    .limit .insight-value { color: #aee7de; }
+    .limit .insight-foot { color: #d2e3ea; }
+    .insight-limitations { padding: .7rem .9rem; border-left: 3px solid #ac5e3a; border-radius: 0 .4rem .4rem 0; background: #fbf4ee; }
     .chart-panel { margin-top: .9rem; }
     .chart-legend { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin: 0 0 .45rem; color: var(--muted); font-size: .85rem; }
     .chart-legend span::before { content: ""; display: inline-block; width: .7rem; height: .7rem; margin-right: .35rem; border-radius: .15rem; background: var(--bar-color); }
@@ -128,8 +151,6 @@
     [data-storm="Winter"] { --bar-color: #789bb7; top: .1rem; }
     [data-storm="Convective"] { --bar-color: #c89b44; top: .63rem; }
     [data-storm="Tropical"] { --bar-color: #c97877; top: 1.16rem; }
-    .storm-metrics { display: flex; flex-wrap: wrap; gap: .55rem 1.25rem; margin-top: .55rem; }
-    .storm-metrics b { color: var(--blue); font-size: 1.2rem; }
     .solver-controls { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin-top: 1rem; }
     .solver-controls label { display: grid; gap: .3rem; font-size: .9rem; font-weight: 650; }
     .solver-result { margin-top: 1rem; padding: .85rem 1rem; border-left: 3px solid var(--blue); background: #edf5f5; }
@@ -187,6 +208,7 @@
       .takeaway { grid-template-columns: 1fr; padding: .9rem 1rem; }
       .formulation { grid-template-columns: 1fr; }
       .method-factors, .method-flow { grid-template-columns: 1fr; }
+      .insight-summary { grid-template-columns: 1fr; }
       .tabs { gap: .15rem .25rem; }
       .tabs button { padding-inline: .5rem; }
     }
@@ -222,8 +244,13 @@
     </div>
 
     <section id="problem" class="tab-panel story" role="tabpanel" aria-labelledby="tab-problem" tabindex="0">
-      <h2>The spare aircraft decision</h2>
-      <p>When a scheduled aircraft becomes unavailable, a spare can keep the flight operating. A spare based farther away may take longer to arrive, and a smaller replacement may leave passengers without seats. Keeping and moving aircraft also costs money.</p>
+      <h2>Problem</h2>
+      <p id="problem-question">Where should spare planes come from to minimize costs?</p>
+      <div class="problem-cartoon" role="group" aria-labelledby="problem-question">
+        <figure><div class="cartoon-art" aria-hidden="true"></div><figcaption>A storm holds up the incoming plane, or it breaks down.</figcaption></figure>
+        <figure><div class="cartoon-art" data-scene="spare-departs" aria-hidden="true"></div><figcaption>A different plane, the spare, flies in from an airline hub.</figcaption></figure>
+        <figure><div class="cartoon-art" data-scene="passengers-board" aria-hidden="true"></div><figcaption>The passengers board the spare and fly out.</figcaption></figure>
+      </div>
       <div class="story-section">
         <h3>Why optimization?</h3>
         <p>Hangar slots are limited, aircraft types cover different flights, and disruption risk changes through the year. A move can improve coverage at one airport while reducing it elsewhere. Optimization evaluates those choices together and weighs the cost of moving a spare against the cost of covering or canceling disrupted flights.</p>
@@ -280,6 +307,7 @@
           <li><strong>Reposition day by day</strong><p>Start each month from the home-base plan, subject to availability. On other days, HiGHS uses current conditions and a 72-hour forecast. Only today’s positioning decision takes effect.</p></li>
           <li><strong>Dispatch for disruptions</strong><p>Within each simulated day, rank feasible spare-and-event matches by savings. Assign the best remaining matches first, up to one event per available spare.</p></li>
         </ol>
+        <p class="result-note">Daily HiGHS solves use a 0.5% relative gap target and a default 10-second time limit.</p>
       </section>
       <section class="method-section method-detail">
         <h3>How the Python model calculates cost</h3>
@@ -420,32 +448,46 @@
     </section>
 
     <section id="insights" class="tab-panel story" role="tabpanel" aria-labelledby="tab-insights" tabindex="0">
-      <h2>What held up across simulations?</h2>
-      <div class="story-section insight">
-        <h3>Monthly rebasing delivered most of the savings</h3>
-        <p>Monthly home bases beat the fixed benchmark in all five runs. The planner can change which hubs are near spare coverage as modeled demand shifts. For example, the June plan bases a 777-200ER in Charlotte that was based in Miami in January.</p>
+      <h2>What the five simulations showed</h2>
+      <div class="insight-summary">
+        <section class="insight-card">
+          <h3>Monthly home bases</h3>
+          <p class="insight-value">$1.57M</p>
+          <p class="insight-copy">Average annual savings vs. fixed bases</p>
+          <div class="insight-runs" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+          <p class="insight-foot"><strong>5 of 5 runs</strong> cost less</p>
+        </section>
+        <section class="insight-card forecast">
+          <h3>Adding forecast moves and rentals</h3>
+          <p class="insight-value">$115K</p>
+          <p class="insight-copy">Additional average annual savings vs. monthly bases</p>
+          <div class="insight-runs" aria-hidden="true"><span></span><span></span><span></span><span></span><span class="run-cost-up"></span></div>
+          <p class="insight-foot"><strong>4 of 5 runs</strong> cost less. One cost <strong>$853K more</strong>.</p>
+        </section>
+        <section class="insight-card limit">
+          <h3>Key limitation</h3>
+          <p class="insight-value">72 hours</p>
+          <p class="insight-copy">Assumed notice for simulated storms and maintenance overruns</p>
+          <p class="insight-foot"><strong>Real-world accuracy is unverified.</strong></p>
+        </section>
       </div>
-      <div class="story-section insight">
-        <h3>Forecast moves helped in four of five runs</h3>
-        <p>In the run labeled 2027, the forecast-move plan cost $852,713 more than monthly basing alone and covered 1,711 disruptions versus 1,712. The cost breakdown shows higher repositioning and rental costs, as well as higher costs for both covering and canceling disruptions.</p>
+      <div class="story-section insight insight-limitations" aria-labelledby="model-limitations-heading">
+        <h3 id="model-limitations-heading">Model limitations</h3>
+        <ul>
+          <li><strong>Forecast notice.</strong> All five runs use the same three-day forecast window. Performance with shorter notice remains unknown.</li>
+          <li><strong>Estimated inputs.</strong> Domestic flight frequencies are estimated. The savings are based on simulated disruptions.</li>
+          <li><strong>Combined effect.</strong> The $115K estimate bundles advance notice with the ability to move spares and rent hangar space.</li>
+        </ul>
       </div>
       <figure class="chart story-section" aria-labelledby="savings-heading">
         <h3 id="savings-heading">Annual savings by simulation run</h3>
         <div class="chart-legend"><span class="series-monthly">Monthly bases vs. fixed</span><span class="series-forecast">Adding forecast moves vs. monthly alone</span></div>
         <div class="savings-plot" id="savings-plot" aria-label="Savings in dollars by simulation seed"></div>
-        <figcaption>Source data comes from the five runs in the Robustness tab of AA_Tail_Spare_Daily_Plan_2027.xlsx (columns E–F). The workbook reports changes in cost. This chart reverses the sign so savings plot to the right of zero and extra cost plots to the left.</figcaption>
+        <figcaption>Right of zero shows savings. Left of zero shows extra cost. Values come from the Robustness tab of AA_Tail_Spare_Daily_Plan_2027.xlsx (columns E–F), with signs reversed to show savings.</figcaption>
       </figure>
       <div class="story-section insight">
-        <h3>What 72-hour notice means in the model</h3>
-        <p>On days it reoptimizes, the planner can see which simulated storms and maintenance overruns will start in the next three days. That gives it time to move a spare to another hub or rental site before a disruption. The comparison estimates the value of that lead time together with the option to reposition and rent space.</p>
-        <p class="result-note">The five runs vary simulated disruptions under that same notice assumption. They leave open how the plan would perform with shorter notice. The schedule uses estimated domestic frequencies, and real-world accuracy remains unverified.</p>
-        <p class="result-note">HiGHS uses a 0.5% relative gap target and a default 10-second limit for each daily solve. The model replans day by day, so the annual totals are simulated policy outcomes.</p>
-        <p class="result-note">Sources are the team’s daily plan workbook (Summary and Robustness) and model documentation.</p>
-      </div>
-      <div class="story-section insight">
-        <h3>March 10 in the simulation</h3>
-        <p>On the day of a simulated Northeast winter storm, three of the five disruptions that spares covered required a dispatch from another airport.</p>
-        <div class="storm-metrics"><span><b>17</b> disruptions</span><span><b>5</b> covered by spares</span><span><b>3</b> off-site dispatches</span></div>
+        <h3>What drove the results</h3>
+        <p>Monthly bases shift with seasonal demand. For example, a 777-200ER is based in Miami in January and Charlotte in June. In run 2027, the forecast policy spent more on repositioning and rent and covered one fewer disruption than monthly basing alone.</p>
       </div>
     </section>
 
