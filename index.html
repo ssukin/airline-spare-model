@@ -154,10 +154,21 @@
     [data-storm="Winter"] { --bar-color: #789bb7; top: .1rem; }
     [data-storm="Convective"] { --bar-color: #c89b44; top: .63rem; }
     [data-storm="Tropical"] { --bar-color: #c97877; top: 1.16rem; }
-    .solver-controls { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin-top: 1rem; }
+    .solver-controls { display: grid; gap: .75rem; margin-top: 1rem; }
+    .solver-controls > button { justify-self: start; }
     .solver-controls label { display: grid; gap: .3rem; font-size: .9rem; font-weight: 650; }
-    .solver-controls input { width: 8rem; max-width: 100%; min-height: 2.6rem; padding: .35rem .65rem; border: 1px solid #9aabb6; border-radius: .4rem; color: inherit; background: var(--paper); font: inherit; }
+    .solver-controls input[type="number"] { width: 100%; min-width: 0; min-height: 2.6rem; padding: .35rem .65rem; border: 1px solid #9aabb6; border-radius: .4rem; color: inherit; background: var(--paper); font: inherit; }
     .solver-controls input:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+    .solver-settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+    .solver-controls fieldset { min-width: 0; margin: 0; padding: .55rem .75rem .75rem; border: 1px solid var(--line); border-radius: .5rem; }
+    .solver-controls legend { padding: 0 .25rem; color: var(--blue); font-size: .9rem; font-weight: 750; }
+    .solver-fields, .solver-month { display: flex; flex-wrap: wrap; align-items: end; gap: .45rem .65rem; }
+    .solver-fields label { flex: 1 1 6rem; }
+    .solver-month { margin-top: .48rem; }
+    .solver-month + .solver-month { padding-top: .48rem; border-top: 1px solid var(--line); }
+    .solver-month label:first-child { width: min(100%, 11rem); }
+    .solver-month .solver-weather { display: flex; align-items: center; align-self: flex-end; min-height: 2.6rem; }
+    .solver-weather input { accent-color: var(--blue); }
     .solver-result { margin-top: 1rem; padding: .85rem 1rem; border-left: 3px solid var(--blue); background: #edf5f5; }
     .game-rules { margin-top: .65rem; color: var(--muted); font-size: .89rem; }
     .game-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(250px, 1fr); align-items: start; gap: .85rem; margin-top: .9rem; }
@@ -268,6 +279,7 @@
       .takeaway { grid-template-columns: 1fr; padding: .9rem 1rem; }
       .formulation { grid-template-columns: 1fr; }
       .method-factors, .method-flow { grid-template-columns: 1fr; }
+      .solver-settings { grid-template-columns: 1fr; }
       .insight-summary { grid-template-columns: 1fr; }
       .tabs { gap: .15rem .25rem; }
       .tabs button { padding-inline: .5rem; }
@@ -644,6 +656,7 @@
             <div class="game-actions">
               <button type="button" id="game-next" class="playback" hidden>Next round</button>
               <button type="button" id="game-replay" class="playback" hidden>Play again</button>
+              <button type="button" id="game-open-solver" class="playback game-secondary" hidden>Try Solve it</button>
             </div>
           </div>
           <aside class="game-path" aria-labelledby="game-path-heading">
@@ -663,23 +676,42 @@
       </div>
       <section id="game-solver" role="tabpanel" aria-labelledby="tab-game-solver" tabindex="0">
         <h2>Find the cheapest home-base plan</h2>
-        <p>Choose what it costs to move the spare between months. The solver checks all eight hub plans for January, February, and March and finds the cheapest one.</p>
-        <p class="game-rules">The first hub choice is free. A fly-in costs 3 coins, and canceling costs 6.</p>
+        <p>Set the costs, rules, and disruptions for January through March. The solver finds the cheapest feasible plan for one spare at either Charlotte or Miami.</p>
         <form id="home-base-form" class="solver-controls" hidden>
-          <label for="solver-move-cost">Cost to change hubs (coins)
-            <input id="solver-move-cost" type="number" min="0" step="1" value="2" required>
-          </label>
+          <div class="solver-settings">
+            <fieldset>
+              <legend>Costs in coins</legend>
+              <div class="solver-fields">
+                <label for="solver-move-cost">Change hubs<input id="solver-move-cost" type="number" min="0" step="1" value="2" required></label>
+                <label for="solver-dispatch-cost">Fly in the spare<input id="solver-dispatch-cost" type="number" min="0" step="1" value="3" required></label>
+                <label for="solver-cancel-cost">Cancel the flight<input id="solver-cancel-cost" type="number" min="0" step="1" value="6" required></label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Placement rules</legend>
+              <div class="solver-fields">
+                <label for="solver-starting-hub">Starting hub<select id="solver-starting-hub"><option value="">Choose either hub</option><option>Charlotte</option><option>Miami</option></select></label>
+                <label for="solver-max-moves">Maximum hub changes<select id="solver-max-moves"><option value="0">0</option><option value="1">1</option><option value="2" selected>2</option></select></label>
+              </div>
+              <p class="result-note">The first placement is free. The limit counts changes between months.</p>
+            </fieldset>
+          </div>
+          <fieldset>
+            <legend>Monthly disruptions and weather</legend>
+            <p class="result-note">Choose the hub that needs a spare, if any. If weather blocks fly-ins, a spare already there can still cover the flight.</p>
+            <div id="solver-rounds"></div>
+          </fieldset>
           <button type="submit" class="playback">Solve</button>
         </form>
-        <div class="solver-result" id="solver-summary" role="status">Set a move cost and click Solve.</div>
+        <div class="solver-result" id="solver-summary" role="status">Click Solve to see the cheapest plan.</div>
         <div class="table-wrap" id="solver-table-wrap" hidden>
           <table>
             <caption>Cheapest plan by month</caption>
-            <thead><tr><th scope="col">Month</th><th scope="col">Breakdown airport</th><th scope="col">Home hub</th><th scope="col" class="number">Move cost</th><th scope="col" class="number">Fly-in cost</th></tr></thead>
+            <thead><tr><th scope="col">Month</th><th scope="col">Disruption</th><th scope="col">Home hub</th><th scope="col" class="number">Move cost</th><th scope="col">Response</th><th scope="col" class="number">Response cost</th></tr></thead>
             <tbody id="solver-plan"></tbody>
           </table>
         </div>
-        <p class="result-note">This uses the game’s illustrative costs and gives the solver all three breakdown locations in advance. In the game, you choose before each breakdown is revealed.</p>
+        <p class="result-note">These settings are illustrative and apply only to the solver. The solver can see all three months in advance. In Play, you choose before each breakdown is revealed.</p>
       </section>
     </section>
 
@@ -723,12 +755,13 @@
 
       selectTab(tabs[0]);
       tabList.hidden = false;
+      return selectTab;
     }
 
     connectTabs(document.getElementById("project-tabs"));
     connectTabs(document.getElementById("method-tabs"));
     connectTabs(document.getElementById("results-view-tabs"));
-    connectTabs(document.getElementById("game-view-tabs"));
+    const selectGameView = connectTabs(document.getElementById("game-view-tabs"));
 
     function addElement(parent, tag, text = "", className = "") {
       const element = document.createElement(tag);
@@ -1086,6 +1119,7 @@
     const gameResponse = document.querySelector("#game-response");
     const gameNext = document.querySelector("#game-next");
     const gameReplay = document.querySelector("#game-replay");
+    const gameOpenSolver = document.querySelector("#game-open-solver");
     const gameLesson = document.querySelector("#game-lesson");
     const gamePathMonths = document.querySelector("#game-path-months");
     const gamePathPlot = document.querySelector("#game-path-plot");
@@ -1164,17 +1198,25 @@
       return previous && previous !== hub ? moveCost : 0;
     }
 
-    function gameCoverageCost(hub, breakdown) {
-      return hub === breakdown ? 0 : Math.min(gameCosts.dispatch, gameCosts.cancel);
+    function gameResponseFor(hub, { breakdown, flyInBlocked }, costs) {
+      if (!breakdown) return { label: "No disruption", cost: 0 };
+      if (hub === breakdown) return { label: "Cover at base", cost: 0 };
+      if (!flyInBlocked && costs.dispatch <= costs.cancel) return { label: "Fly in the spare", cost: costs.dispatch };
+      return { label: "Cancel the flight", cost: costs.cancel };
     }
 
-    function bestGamePlan(roundCount, moveCost = gameCosts.move) {
-      let plans = [{ bases: [], spent: 0 }];
-      for (const { breakdown } of gameRounds.slice(0, roundCount)) {
-        plans = plans.flatMap(({ bases, spent }) => gameHubs.map((hub) => {
-          const move = gameMoveCost(bases.at(-1), hub, moveCost);
-          const response = gameCoverageCost(hub, breakdown);
-          return { bases: [...bases, hub], spent: spent + move + response };
+    function bestGamePlan(rounds, costs = gameCosts, { startingHub = "", maxMoves = rounds.length } = {}) {
+      let plans = [{ bases: [], spent: 0, moves: 0 }];
+      for (const [index, round] of rounds.entries()) {
+        const hubs = index === 0 && startingHub ? [startingHub] : gameHubs;
+        plans = plans.flatMap(({ bases, spent, moves }) => hubs.flatMap((hub) => {
+          const previous = bases.at(-1);
+          const changed = Boolean(previous && previous !== hub);
+          const nextMoves = moves + Number(changed);
+          if (nextMoves > maxMoves) return [];
+          const move = gameMoveCost(previous, hub, costs.move);
+          const response = gameResponseFor(hub, round, costs);
+          return [{ bases: [...bases, hub], spent: spent + move + response.cost, moves: nextMoves }];
         }));
       }
       const best = plans.reduce((lowest, plan) => plan.spent < lowest.spent ? plan : lowest);
@@ -1184,37 +1226,69 @@
     const coinText = (count) => `${count} ${count === 1 ? "coin" : "coins"}`;
 
     const homeBaseForm = document.querySelector("#home-base-form");
-    const solverMoveCost = document.querySelector("#solver-move-cost");
+    const solverCosts = {
+      move: document.querySelector("#solver-move-cost"),
+      dispatch: document.querySelector("#solver-dispatch-cost"),
+      cancel: document.querySelector("#solver-cancel-cost")
+    };
+    const solverStartingHub = document.querySelector("#solver-starting-hub");
+    const solverMaxMoves = document.querySelector("#solver-max-moves");
     const solverSummary = document.querySelector("#solver-summary");
     const solverTable = document.querySelector("#solver-table-wrap");
     const solverPlan = document.querySelector("#solver-plan");
+    const solverRounds = document.querySelector("#solver-rounds");
+    const solverRoundFields = gameRounds.map(({ month, breakdown }, index) => {
+      const row = addElement(solverRounds, "div", "", "solver-month");
+      const disruption = addElement(addElement(row, "label", `${month} disruption`), "select");
+      disruption.id = `solver-disruption-${index}`;
+      addElement(disruption, "option", "No disruption").value = "";
+      for (const hub of gameHubs) addElement(disruption, "option", hub).value = hub;
+      disruption.value = breakdown;
+
+      const weatherLabel = addElement(row, "label", "", "solver-weather");
+      const blocked = addElement(weatherLabel, "input");
+      blocked.type = "checkbox";
+      blocked.setAttribute("aria-label", `${month} weather blocks fly-ins`);
+      addElement(weatherLabel, "span", "Weather blocks fly-ins");
+      disruption.addEventListener("change", () => {
+        blocked.disabled = !disruption.value;
+        if (blocked.disabled) blocked.checked = false;
+      });
+      return { month, disruption, blocked };
+    });
 
     homeBaseForm.addEventListener("submit", (event) => {
       event.preventDefault();
-      const moveCost = solverMoveCost.valueAsNumber;
-      if (!Number.isSafeInteger(moveCost) || moveCost < 0) {
-        solverSummary.textContent = "Enter a non-negative whole number of coins.";
+      const costs = Object.fromEntries(Object.entries(solverCosts).map(([key, input]) => [key, input.valueAsNumber]));
+      if (Object.values(costs).some(cost => !Number.isSafeInteger(cost) || cost < 0)) {
+        solverSummary.textContent = "Enter non-negative whole numbers for the costs.";
         solverTable.hidden = true;
         return;
       }
 
-      const plan = bestGamePlan(gameRounds.length, moveCost);
+      const rounds = solverRoundFields.map(({ month, disruption, blocked }) => ({
+        month, breakdown: disruption.value, flyInBlocked: Boolean(disruption.value && blocked.checked)
+      }));
+      const plan = bestGamePlan(rounds, costs, { startingHub: solverStartingHub.value, maxMoves: Number(solverMaxMoves.value) });
       const label = plan.ties > 1 ? `One of ${plan.ties} cheapest plans` : "Cheapest plan";
       solverSummary.textContent = `${label} · ${coinText(plan.spent)} · ${plan.bases.join(" → ")}`;
       solverPlan.replaceChildren();
-      for (const [index, { month, breakdown }] of gameRounds.entries()) {
+      for (const [index, round] of rounds.entries()) {
+        const { month, breakdown, flyInBlocked } = round;
         const hub = plan.bases[index];
+        const response = gameResponseFor(hub, round, costs);
         const row = addElement(solverPlan, "tr");
         addElement(row, "th", month).scope = "row";
-        addElement(row, "td", breakdown);
+        addElement(row, "td", (breakdown || "None") + (flyInBlocked ? " · fly-ins blocked" : ""));
         addElement(row, "td", hub);
-        addElement(row, "td", coinText(gameMoveCost(plan.bases[index - 1], hub, moveCost)), "number");
-        addElement(row, "td", coinText(gameCoverageCost(hub, breakdown)), "number");
+        addElement(row, "td", coinText(gameMoveCost(plan.bases[index - 1], hub, costs.move)), "number");
+        addElement(row, "td", response.label);
+        addElement(row, "td", coinText(response.cost), "number");
       }
       solverTable.hidden = false;
     });
 
-    solverMoveCost.addEventListener("input", () => {
+    homeBaseForm.addEventListener("input", () => {
       solverSummary.textContent = "Click Solve to update the plan.";
       solverTable.hidden = true;
     });
@@ -1222,7 +1296,7 @@
 
     function updateGameStatus() {
       gameScore.textContent = coinText(game.spent);
-      gameBestScore.textContent = coinText(bestGamePlan(game.revealed).spent);
+      gameBestScore.textContent = coinText(bestGamePlan(gameRounds.slice(0, game.revealed)).spent);
       renderGamePath();
     }
 
@@ -1244,6 +1318,7 @@
       gameResponse.hidden = true;
       gameNext.hidden = true;
       gameReplay.hidden = true;
+      gameOpenSolver.hidden = true;
       gameLesson.hidden = true;
       updateGameStatus();
     }
@@ -1307,9 +1382,9 @@
         return;
       }
 
-      const fixedCost = (hub) => gameRounds.reduce((total, { breakdown }) => total + gameCoverageCost(hub, breakdown), 0);
+      const fixedCost = (hub) => gameRounds.reduce((total, round) => total + gameResponseFor(hub, round, gameCosts).cost, 0);
       const [charlotte, miami] = gameHubs.map(fixedCost);
-      const best = bestGamePlan(game.revealed);
+      const best = bestGamePlan(gameRounds);
       const difference = game.spent - best.spent;
       gameRoundHeading.textContent = "Final score";
       gameTipTitle.textContent = "Best choices in hindsight";
@@ -1319,6 +1394,7 @@
       gameMessage.textContent = difference === 0 ? "You matched the lowest possible cost." : `You spent ${coinText(difference)} more than the lowest possible cost.`;
       gameNext.hidden = true;
       gameReplay.hidden = false;
+      gameOpenSolver.hidden = false;
       gameLesson.hidden = false;
       gameRoundHeading.focus();
     });
@@ -1327,6 +1403,11 @@
       Object.assign(game, { round: 0, base: "", spent: 0, revealed: 0, path: [] });
       showGameRound();
       gameRoundHeading.focus();
+    });
+
+    gameOpenSolver.addEventListener("click", () => {
+      selectGameView(document.getElementById("tab-game-solver"));
+      document.getElementById("game-solver").focus();
     });
 
     showGameRound();
