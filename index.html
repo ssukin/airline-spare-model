@@ -95,8 +95,6 @@
     .home-grid th:first-child { position: sticky; left: 0; background: var(--paper); text-align: left; }
     .home-grid td { color: #243d4c; background: #edf3f6; border-radius: .2rem; }
     .home-grid td[data-moved="true"] { color: #724124; background: #f8e8d6; font-weight: 700; }
-    .home-grid [data-current="true"] { outline: 1px solid var(--blue); outline-offset: -1px; }
-    .home-grid th[aria-current="true"] { color: #fff; background: var(--blue); border-radius: .2rem; }
     .calendar-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .45rem .9rem; }
     .calendar-header h3 { margin: 0; }
     .calendar-key { margin-top: .65rem; }
@@ -390,7 +388,10 @@
       <section class="story chart-panel" aria-labelledby="daily-calendar-heading">
         <div class="calendar-header">
           <h3 id="daily-calendar-heading">Day-by-day spare aircraft calendar</h3>
-          <label class="month-control" for="calendar-range">Calendar view <select id="calendar-range"></select></label>
+          <div class="map-controls">
+            <label class="month-control" for="calendar-range">Calendar view <select id="calendar-range"></select></label>
+            <button type="button" id="calendar-playback" class="playback" aria-controls="calendar-chart calendar-details" hidden>Play year</button>
+          </div>
         </div>
         <p class="result-note">Color shows where each aircraft was based that day. Each dark tick marks a dispatch to another airport. Choose a month for exact dates or view the full year for context.</p>
         <div class="chart-legend calendar-key" aria-label="Location and dispatch legend">
@@ -601,7 +602,8 @@
     ];
 
     const month = document.querySelector("#month");
-    const playback = document.querySelector("#playback");
+    const mapPlayback = document.querySelector("#playback");
+    const monthNames = Array.from(month.options, (option) => option.text);
     const map = document.querySelector("#hub-map");
     const list = document.querySelector("#hub-list");
     const changes = document.querySelector("#changes");
@@ -614,12 +616,11 @@
       "777-200ER · 772-1", "777-200ER · 772-2", "787-8 · 788-1", "787-8 · 788-2"];
     const gridHead = addElement(addElement(homeGrid, "thead"), "tr");
     addElement(gridHead, "th", "Aircraft").scope = "col";
-    const monthColumns = Array.from(month.options, (option) => {
-      const header = addElement(gridHead, "th", option.text.slice(0, 3));
+    for (const name of monthNames) {
+      const header = addElement(gridHead, "th", name.slice(0, 3));
       header.scope = "col";
-      header.setAttribute("aria-label", option.text);
-      return [header];
-    });
+      header.setAttribute("aria-label", name);
+    }
     const gridBody = addElement(homeGrid, "tbody");
     for (const [tail, label] of tailLabels.entries()) {
       const row = addElement(gridBody, "tr");
@@ -630,7 +631,6 @@
           cell.dataset.moved = "true";
           cell.setAttribute("aria-label", `${bases[tail]}, changed home base`);
         }
-        monthColumns[index].push(cell);
       }
     }
 
@@ -685,20 +685,22 @@
 
     let precedingMonthIndex = null;
     const calendarRange = document.querySelector("#calendar-range");
+    const calendarPlayback = document.querySelector("#calendar-playback");
     const calendarChart = document.querySelector("#calendar-chart");
     const calendarScroll = document.querySelector("#calendar-scroll");
     const calendarDetails = document.querySelector("#calendar-details");
     const calendarYear = 2027;
     const calendarStart = Date.UTC(calendarYear, 0, 1);
     const monthStarts = Array.from({ length: 13 }, (_, index) => (Date.UTC(calendarYear, index, 1) - calendarStart) / 86400000);
-    for (const [index, option] of Array.from(month.options).entries()) {
-      addElement(calendarRange, "option", option.text).value = String(index);
+    for (const [index, name] of monthNames.entries()) {
+      addElement(calendarRange, "option", name).value = String(index);
     }
     addElement(calendarRange, "option", "Full year").value = "year";
+    calendarRange.value = month.value;
 
     function calendarDate(day) {
       const date = new Date(calendarStart + day * 86400000);
-      return `${month.options[date.getUTCMonth()].text.slice(0, 3)} ${date.getUTCDate()}`;
+      return `${monthNames[date.getUTCMonth()].slice(0, 3)} ${date.getUTCDate()}`;
     }
 
     function calendarTrack(label, className = "calendar-track") {
@@ -709,7 +711,7 @@
 
     function renderCalendar() {
       const fullYear = calendarRange.value === "year";
-      const index = Number(month.value);
+      const index = Number(calendarRange.value);
       const first = fullYear ? 0 : monthStarts[index];
       const end = fullYear ? monthStarts[12] : monthStarts[index + 1];
       const inRange = (day) => day >= first && day < end;
@@ -723,7 +725,7 @@
       axis.dataset.range = calendarChart.dataset.range;
       if (fullYear) {
         for (const [monthIndex, start] of monthStarts.slice(0, 12).entries()) {
-          addElement(axis, "span", month.options[monthIndex].text.slice(0, 3)).style.left = `${position(start)}%`;
+          addElement(axis, "span", monthNames[monthIndex].slice(0, 3)).style.left = `${position(start)}%`;
         }
       } else {
         for (let day = first; day < end; day++) {
@@ -770,13 +772,14 @@
       }
     }
 
-    function updateMonth() {
+    function updateMapMonth(restart = false) {
+      if (restart) precedingMonthIndex = null;
       const index = Number(month.value);
       const bases = monthlyBases[index];
-      const monthName = month.options[index].text;
+      const monthName = monthNames[index];
       const comparisonIndex = precedingMonthIndex ?? 0;
       const comparisonBases = monthlyBases[comparisonIndex];
-      const comparisonName = month.options[comparisonIndex].text;
+      const comparisonName = monthNames[comparisonIndex];
       const movedTails = bases.flatMap((hub, tail) => hub === comparisonBases[tail] ? [] : [tail]);
       const changedHubs = new Set(movedTails.flatMap((tail) => [comparisonBases[tail], bases[tail]]));
       list.setAttribute("aria-label", `${monthName} spare aircraft by home hub`);
@@ -800,11 +803,6 @@
         total.setAttribute("aria-label", `${fleet.length} ${fleet.length === 1 ? "spare" : "spares"}`);
       }
 
-      for (const [columnIndex, column] of monthColumns.entries()) {
-        column[0].setAttribute("aria-current", String(columnIndex === index));
-        for (const cell of column) cell.dataset.current = String(columnIndex === index);
-      }
-
       if (index === comparisonIndex) {
         changes.textContent = `${monthName} home bases shown.`;
       } else if (movedTails.length === 0) {
@@ -815,58 +813,55 @@
       }
       dispatchCount.textContent = `${monthName} in the simulated 2027 run · ${monthlyDispatches[index]} dispatches to other airports`;
       precedingMonthIndex = index;
-      if (calendarRange.value !== "year") {
-        calendarRange.value = month.value;
-        renderCalendar();
-      }
     }
 
-    let playbackTimer = null;
-    let paused = false;
+    function connectMonthPlayback(button, picker, render, subject) {
+      let timer = null;
+      let paused = false;
 
-    function stopPlayback(resumable) {
-      clearInterval(playbackTimer);
-      playbackTimer = null;
-      paused = resumable;
-      playback.textContent = paused ? "Resume" : "Play year";
+      function setButton(text) {
+        button.textContent = text;
+        button.setAttribute("aria-label", `${text} · ${subject}`);
+      }
+
+      function stopPlayback(resumable) {
+        clearInterval(timer);
+        timer = null;
+        paused = resumable;
+        setButton(paused ? "Resume" : "Play year");
+      }
+
+      button.addEventListener("click", () => {
+        if (timer !== null) {
+          stopPlayback(true);
+          return;
+        }
+
+        if (!paused) {
+          picker.value = "0";
+          render(true);
+        }
+        paused = false;
+        setButton("Pause");
+        timer = setInterval(() => {
+          const next = Number(picker.value) + 1;
+          picker.value = String(next);
+          render();
+          if (next === monthNames.length - 1) stopPlayback(false);
+        }, 2000);
+      });
+
+      picker.addEventListener("change", () => {
+        stopPlayback(false);
+        render();
+      });
+      render();
+      setButton("Play year");
+      button.hidden = false;
     }
 
-    playback.addEventListener("click", () => {
-      if (playbackTimer !== null) {
-        stopPlayback(true);
-        return;
-      }
-
-      if (!paused) {
-        month.value = "0";
-        precedingMonthIndex = null;
-        updateMonth();
-      }
-      paused = false;
-      playback.textContent = "Pause";
-      playbackTimer = setInterval(() => {
-        const next = Number(month.value) + 1;
-        month.value = String(next);
-        updateMonth();
-        if (next === monthlyBases.length - 1) stopPlayback(false);
-      }, 2000);
-    });
-
-    month.addEventListener("change", () => {
-      stopPlayback(false);
-      updateMonth();
-    });
-    calendarRange.addEventListener("change", () => {
-      if (calendarRange.value === "year") {
-        renderCalendar();
-        return;
-      }
-      month.value = calendarRange.value;
-      stopPlayback(false);
-      updateMonth();
-    });
-    updateMonth();
-    playback.hidden = false;
+    connectMonthPlayback(mapPlayback, month, updateMapMonth, "hub map");
+    connectMonthPlayback(calendarPlayback, calendarRange, renderCalendar, "daily calendar");
 
     const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
     const formatSavings = (value) => (value < 0 ? "−" : "") + dollars.format(Math.abs(value));
