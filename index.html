@@ -79,6 +79,7 @@
     .result-note { margin-top: .6rem; font-size: .85rem; color: var(--muted); }
     .chart { margin: .75rem 0 0; }
     .chart figcaption { margin-top: .5rem; max-width: 82ch; color: var(--muted); font-size: .86rem; line-height: 1.5; }
+    .insight-takeaway { color: var(--blue); font-weight: 700; }
     .insight-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; margin: .85rem 0 0; }
     .insight-card { display: flex; flex-direction: column; align-items: flex-start; padding: .85rem .9rem; border: 1px solid var(--line); border-radius: .55rem; background: #eef6f6; }
     .insight-card h3 { margin: 0; font-size: .88rem; }
@@ -106,7 +107,7 @@
     .plot-tick { position: absolute; transform: translateX(-50%); white-space: nowrap; }
     .plot-tick:first-child { transform: none; }
     .plot-tick:last-child { transform: translateX(-100%); }
-    .plot-label { font-size: .85rem; font-weight: 700; }
+    .plot-label { font-size: .85rem; font-weight: 700; white-space: nowrap; }
     .plot-bars { position: relative; display: grid; gap: .25rem; }
     .plot-bars::after { content: ""; position: absolute; top: -.15rem; bottom: -.15rem; left: 25%; border-left: 1px solid #708794; pointer-events: none; }
     .plot-track { position: relative; height: .65rem; border-radius: .2rem; background: #f3f6f7; }
@@ -449,6 +450,7 @@
 
     <section id="insights" class="tab-panel story" role="tabpanel" aria-labelledby="tab-insights" tabindex="0">
       <h2>What the five simulations showed</h2>
+      <p class="insight-takeaway">Adjust where spare planes are based each month as demand shifts, and make short-notice moves only when the expected savings justify the cost.</p>
       <div class="insight-summary">
         <section class="insight-card">
           <h3>Monthly home bases</h3>
@@ -475,19 +477,22 @@
         <h3 id="model-limitations-heading">Model limitations</h3>
         <ul>
           <li><strong>Forecast notice.</strong> All five runs use the same three-day forecast window. Performance with shorter notice remains unknown.</li>
+          <li><strong>Weather patterns can change.</strong> The model uses fixed seasonal weather assumptions for each region. Actual storms can differ in timing and severity, and changes to weather patterns from global warming are outside the model.</li>
           <li><strong>Estimated inputs.</strong> Domestic flight frequencies are estimated. The savings are based on simulated disruptions.</li>
           <li><strong>Combined effect.</strong> The $115K estimate bundles advance notice with the ability to move spares and rent hangar space.</li>
+          <li><strong>Forecast moves can backfire.</strong> In Run 5, the forecast plan spent more on repositioning and rent and covered one fewer disruption. It cost $853K more than monthly basing alone. Monthly basing had already saved $2.56M versus fixed bases, leaving the forecast plan with $1.70M in savings versus fixed bases.</li>
         </ul>
       </div>
       <figure class="chart story-section" aria-labelledby="savings-heading">
-        <h3 id="savings-heading">Annual savings by simulation run</h3>
+        <h3 id="savings-heading">Annual savings across five runs</h3>
+        <p class="result-note">Each row is one simulation of 2027. Run 5 is the same run shown in detail on the Results tab.</p>
         <div class="chart-legend"><span class="series-monthly">Monthly bases vs. fixed</span><span class="series-forecast">Adding forecast moves vs. monthly alone</span></div>
-        <div class="savings-plot" id="savings-plot" aria-label="Savings in dollars by simulation seed"></div>
+        <div class="savings-plot" id="savings-plot" aria-label="Savings in dollars for each of five simulation runs"></div>
         <figcaption>Right of zero shows savings. Left of zero shows extra cost. Values come from the Robustness tab of AA_Tail_Spare_Daily_Plan_2027.xlsx (columns E–F), with signs reversed to show savings.</figcaption>
       </figure>
       <div class="story-section insight">
         <h3>What drove the results</h3>
-        <p>Monthly bases shift with seasonal demand. For example, a 777-200ER is based in Miami in January and Charlotte in June. In run 2027, the forecast policy spent more on repositioning and rent and covered one fewer disruption than monthly basing alone.</p>
+        <p>Monthly bases shift with seasonal demand. For example, a 777-200ER is based in Miami in January and Charlotte in June.</p>
       </div>
     </section>
 
@@ -913,15 +918,15 @@
       ["14", 1009291, 407885], ["2027", 2555221, -852713]
     ];
     const plot = document.querySelector("#savings-plot");
-    addElement(plot, "div", "Seed", "plot-label");
+    addElement(plot, "div", "Run", "plot-label");
     const axis = addElement(plot, "div", "", "plot-axis");
     axis.setAttribute("aria-hidden", "true");
     for (const [index, label] of ["−$1M", "$0", "$1M", "$2M", "$3M"].entries()) {
       addElement(axis, "span", label, "plot-tick").style.left = `${index * 25}%`;
     }
     addElement(plot, "div");
-    for (const [seed, monthly, forecast] of runSavings) {
-      addElement(plot, "div", seed, "plot-label");
+    for (const [index, [seed, monthly, forecast]] of runSavings.entries()) {
+      addElement(plot, "div", `Run ${index + 1}`, "plot-label").title = `Random seed ${seed}`;
       const bars = addElement(plot, "div", "", "plot-bars");
       bars.setAttribute("aria-hidden", "true");
       const values = addElement(plot, "div", "", "plot-values");
