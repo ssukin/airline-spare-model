@@ -65,7 +65,8 @@
     .method-costs dt { margin: 0; }
     .method-costs dd { margin: .2rem 0 0; line-height: 1.5; color: var(--muted); }
     .method-costs .net-savings { background: #edf5f5; }
-    .method-excel { padding: .85rem 1rem; border: 1px solid var(--line); border-radius: .5rem; }
+    .method-excel { padding: .85rem 1rem; border: 1px solid var(--line); border-radius: .5rem; background: #f5fafb; }
+    .method-section.method-formulation > h3, .method-python > .method-section > h4 { margin: 0 0 .45rem; font-size: 1.05rem; }
     .download { display: inline-block; color: var(--blue); font-weight: 700; margin: .5rem 0 .25rem; text-underline-offset: .18em; }
     .table-wrap { overflow-x: auto; margin-top: .75rem; }
     table { border-collapse: collapse; width: 100%; font-size: .9rem; line-height: 1.4; }
@@ -96,6 +97,7 @@
     .limit .insight-foot { color: #d2e3ea; }
     .insight-limitations { padding: .7rem .9rem; border-left: 3px solid #ac5e3a; border-radius: 0 .4rem .4rem 0; background: #fbf4ee; }
     .chart-panel { margin-top: .9rem; }
+    .results-daily { border-top: 3px solid var(--blue); }
     .chart-legend { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin: 0 0 .45rem; color: var(--muted); font-size: .85rem; }
     .chart-legend span::before { content: ""; display: inline-block; width: .7rem; height: .7rem; margin-right: .35rem; border-radius: .15rem; background: var(--bar-color); }
     .series-monthly { --bar-color: #075566; }
@@ -154,7 +156,30 @@
     .solver-controls label { display: grid; gap: .3rem; font-size: .9rem; font-weight: 650; }
     .solver-result { margin-top: 1rem; padding: .85rem 1rem; border-left: 3px solid var(--blue); background: #edf5f5; }
     .game-rules { margin-top: .65rem; color: var(--muted); font-size: .89rem; }
-    .game-board { max-width: 44rem; margin-top: .9rem; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: .65rem; background: #eef6f6; }
+    .game-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(250px, 1fr); align-items: start; gap: .85rem; margin-top: .9rem; }
+    .game-board, .game-path { min-width: 0; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: .65rem; background: #eef6f6; }
+    .game-path { background: #f5fafb; }
+    .game-path-diagram { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr); align-items: stretch; margin-top: .55rem; }
+    .game-path-months { display: grid; grid-column: 2; grid-template-columns: repeat(3, 1fr); text-align: center; }
+    .game-path-months, .game-path-hubs { color: var(--muted); font-size: .73rem; font-weight: 700; }
+    .game-path-hubs { display: grid; grid-template-rows: repeat(2, 1fr); align-items: center; }
+    .game-path-plot { position: relative; height: 6rem; }
+    .game-path-plot::before, .game-path-plot::after { content: ""; position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); }
+    .game-path-plot::before { top: 25%; }
+    .game-path-plot::after { top: 75%; }
+    .game-path-line { position: absolute; z-index: 1; border-color: var(--blue); border-style: solid; border-width: 0; }
+    .game-path-line.horizontal { border-top-width: 2px; }
+    .game-path-line.vertical { border-left-width: 2px; }
+    .game-path-line.dispatch { border-color: #ac5e3a; border-style: dashed; }
+    .game-path-marker { position: absolute; z-index: 2; width: .66rem; height: .66rem; transform: translate(-50%, -50%); border: 1px solid white; border-radius: 50%; background: var(--blue); }
+    .game-path-marker.dispatch { background: #ac5e3a; }
+    .game-path-plane { position: absolute; z-index: 3; width: 2.5rem; transform: translate(-50%, -50%); }
+    .game-path-key { display: flex; flex-wrap: wrap; gap: .2rem .75rem; color: var(--muted); font-size: .74rem; }
+    .game-path-key span::before { content: ""; display: inline-block; width: .8rem; margin-right: .27rem; vertical-align: .2em; border-top: 2px solid var(--blue); }
+    .game-path-key span + span::before { border-top: 2px dashed #ac5e3a; }
+    .story .game-path-log { margin: .55rem 0 0; padding: 0; list-style: none; }
+    .game-path-log li { font-size: .8rem; }
+    .game-path-log strong { color: var(--blue); }
     .game-bar { display: flex; align-items: center; gap: .45rem; }
     .game-bar h3 { margin: 0; }
     .game-plane-illustration { flex: 0 0 3.6rem; width: 3.6rem; }
@@ -228,6 +253,9 @@
     .dispatch-count { padding: 0 1.15rem .7rem; color: var(--muted); font-size: .85rem; }
     .source { margin-top: .75rem; color: var(--muted); font-size: .79rem; line-height: 1.4; }
     noscript { display: block; padding: 1rem 1.15rem; }
+    @media (max-width: 780px) {
+      .game-layout { grid-template-columns: 1fr; }
+    }
     @media (max-width: 680px) {
       main { width: calc(100% - 1.25rem); margin-top: 1.25rem; }
       .allocation { grid-template-columns: 1fr; }
@@ -296,9 +324,32 @@
         <button type="button" id="tab-dictionary" role="tab" aria-selected="false" aria-controls="dictionary" tabindex="-1">Data dictionary</button>
       </div>
       <div id="method-model" role="tabpanel" aria-labelledby="tab-method-model" tabindex="0">
-        <h2>How the model works</h2>
-        <p>The Python model combines mixed-integer planning, built in PuLP and solved with HiGHS, with day-by-day dispatch decisions for simulated disruptions.</p>
-        <section class="method-section method-detail">
+        <h2>How the two models work</h2>
+        <p>We used <strong>Excel Solver for the monthly model</strong> and <strong>Python for the daily model</strong>. Both aim to minimize cost.</p>
+        <section class="method-section method-detail method-excel">
+          <h3>Excel Solver model · Monthly optimization</h3>
+          <p>Excel Solver is configured on each month tab. It assigns spares to hubs, tracks moves into each hub, and estimates how many narrowbody and widebody disruptions those spares can cover. It minimizes monthly operating cost in B36 within the workbook’s fleet, hangar, and coverage limits.</p>
+          <a class="download" href="airline-optimization-model.xlsx" download="Airline Optimization Revised.xlsx">Download the Excel Solver model (.xlsx)</a>
+          <details class="calendar-detail">
+            <summary>Worked cost example from January</summary>
+            <div class="table-wrap">
+              <table>
+                <caption>January tab, cells B30–B36</caption>
+                <thead><tr><th scope="col">Workbook label</th><th scope="col">Cell</th><th scope="col" class="number">Modeled cost (USD)</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Monthly Standby Crew Cost</th><td>B30</td><td class="number">$719,200.00</td></tr>
+                  <tr><th scope="row">Ferry Cost</th><td>B31</td><td class="number">$83,553.95</td></tr>
+                  <tr><th scope="row">Monthly Airplane Storage Cost</th><td>B32</td><td class="number">$4,073,400.00</td></tr>
+                  <tr><th scope="row">Cost of Covering Events</th><td>B33</td><td class="number">$2,513,183.60</td></tr>
+                  <tr><th scope="row">Uncovered Cancellation Cost</th><td>B34</td><td class="number">$1,752,934.61</td></tr>
+                </tbody>
+                <tfoot><tr><th scope="row">Total Operating Cost</th><td>B36</td><td class="number"><strong>$9,142,272.16</strong></td></tr></tfoot>
+              </table>
+            </div>
+            <p class="result-note">Excel adds the five cost lines in B30–B34. The result in B36 is the objective Solver minimizes for January.</p>
+          </details>
+        </section>
+        <section class="method-section method-detail method-formulation">
           <h3>Optimization formulation</h3>
           <div class="method-objective">
             <p><strong>Objective</strong></p>
@@ -329,58 +380,39 @@
             </section>
           </div>
         </section>
-        <section class="method-section method-detail">
-          <h3>From the monthly plan to an individual dispatch</h3>
-          <ol class="method-flow">
-            <li><strong>Set monthly home bases</strong><p>Use seasonal average demand and the cost of moving from the previous bases to assign each spare a home hub.</p></li>
-            <li><strong>Reposition day by day</strong><p>Start each month from the home-base plan, subject to availability. On other days, HiGHS uses current conditions and a 72-hour forecast. Only today’s positioning decision takes effect.</p></li>
-            <li><strong>Dispatch for disruptions</strong><p>Within each simulated day, rank feasible spare-and-event matches by savings. Assign the best remaining matches first, up to one event per available spare.</p></li>
-          </ol>
-          <p class="result-note">Daily HiGHS solves use a 0.5% relative gap target and a default 10-second time limit.</p>
-        </section>
-        <section class="method-section method-detail">
-          <h3>How the Python model calculates cost</h3>
-          <dl class="method-costs">
-            <div>
-              <dt class="formula">Cancellation cost = affected flight legs × estimated passengers per leg × modeled cost per passenger</dt>
-              <dd>The per-passenger estimate includes passenger care, a share of lost fare revenue, a goodwill allowance, and expected compensation where applicable.</dd>
-            </div>
-            <div>
-              <dt class="formula">Coverage cost = dispatch ferry cost + passenger delay cost + seat shortage cost + extra operating cost</dt>
-              <dd>Ferry cost depends on flying time and the aircraft’s hourly cost. Delay cost grows with response time and passenger count. Costs can rise when the spare has too few seats or a higher hourly operating cost.</dd>
-            </div>
-            <div class="net-savings">
-              <dt class="formula">Net savings from coverage = cancellation cost − coverage cost</dt>
-              <dd>Only feasible matches with positive savings are eligible for dispatch.</dd>
-            </div>
-            <div>
-              <dt class="formula">Total cost = holding + standby crew + repositioning + hangar rent + coverage + uncovered cancellations</dt>
-              <dd>The annual totals add these costs across the simulated days. The planning objective also uses a separate move penalty to discourage repositioning.</dd>
-            </div>
-          </dl>
-        </section>
-        <section class="method-section method-detail method-excel">
-          <h3>Excel Solver workbook</h3>
-          <p>Excel Solver is configured on each month tab. Its changing cells cover hub allocations, moves into hubs, and narrowbody and widebody event coverage. It minimizes total operating cost in B36 within the workbook’s spare counts, hangar capacity, and coverage limits. The Results tab uses the Python simulation.</p>
-          <a class="download" href="airline-optimization-model.xlsx" download="Airline Optimization Revised.xlsx">Download the Excel Solver model (.xlsx)</a>
-          <details class="calendar-detail">
-            <summary>Worked cost example from January</summary>
-            <div class="table-wrap">
-              <table>
-                <caption>January tab, cells B30–B36</caption>
-                <thead><tr><th scope="col">Workbook label</th><th scope="col">Cell</th><th scope="col" class="number">Modeled cost (USD)</th></tr></thead>
-                <tbody>
-                  <tr><th scope="row">Monthly Standby Crew Cost</th><td>B30</td><td class="number">$719,200.00</td></tr>
-                  <tr><th scope="row">Ferry Cost</th><td>B31</td><td class="number">$83,553.95</td></tr>
-                  <tr><th scope="row">Monthly Airplane Storage Cost</th><td>B32</td><td class="number">$4,073,400.00</td></tr>
-                  <tr><th scope="row">Cost of Covering Events</th><td>B33</td><td class="number">$2,513,183.60</td></tr>
-                  <tr><th scope="row">Uncovered Cancellation Cost</th><td>B34</td><td class="number">$1,752,934.61</td></tr>
-                </tbody>
-                <tfoot><tr><th scope="row">Total Operating Cost</th><td>B36</td><td class="number"><strong>$9,142,272.16</strong></td></tr></tfoot>
-              </table>
-            </div>
-            <p class="result-note">Excel adds the five cost lines in B30–B34. The result in B36 is the objective Solver minimizes for January.</p>
-          </details>
+        <section class="method-section method-detail method-python">
+          <h3>Python model · Daily optimization and simulation</h3>
+          <p>Python builds its own monthly home-base plan, then can adjust spare positioning each day as forecasts and aircraft availability change. It uses PuLP and HiGHS for planning and simulates dispatches for individual disruptions. The Results tab shows this model’s outputs.</p>
+          <section class="method-section method-detail">
+            <h4>From the monthly plan to an individual dispatch</h4>
+            <ol class="method-flow">
+              <li><strong>Set monthly home bases</strong><p>Use seasonal average demand and the cost of moving from the previous bases to assign each spare a home hub.</p></li>
+              <li><strong>Reposition day by day</strong><p>Start each month from the home-base plan, subject to availability. On other days, HiGHS uses current conditions and a 72-hour forecast. Only today’s positioning decision takes effect.</p></li>
+              <li><strong>Dispatch for disruptions</strong><p>Within each simulated day, rank feasible spare-and-event matches by savings. Assign the best remaining matches first, up to one event per available spare.</p></li>
+            </ol>
+            <p class="result-note">Daily HiGHS solves use a 0.5% relative gap target and a default 10-second time limit.</p>
+          </section>
+          <section class="method-section method-detail">
+            <h4>How the Python model calculates cost</h4>
+            <dl class="method-costs">
+              <div>
+                <dt class="formula">Cancellation cost = affected flight legs × estimated passengers per leg × modeled cost per passenger</dt>
+                <dd>The per-passenger estimate includes passenger care, a share of lost fare revenue, a goodwill allowance, and expected compensation where applicable.</dd>
+              </div>
+              <div>
+                <dt class="formula">Coverage cost = dispatch ferry cost + passenger delay cost + seat shortage cost + extra operating cost</dt>
+                <dd>Ferry cost depends on flying time and the aircraft’s hourly cost. Delay cost grows with response time and passenger count. Costs can rise when the spare has too few seats or a higher hourly operating cost.</dd>
+              </div>
+              <div class="net-savings">
+                <dt class="formula">Net savings from coverage = cancellation cost − coverage cost</dt>
+                <dd>Only feasible matches with positive savings are eligible for dispatch.</dd>
+              </div>
+              <div>
+                <dt class="formula">Total cost = holding + standby crew + repositioning + hangar rent + coverage + uncovered cancellations</dt>
+                <dd>The annual totals add these costs across the simulated days. The planning objective also uses a separate move penalty to discourage repositioning.</dd>
+              </div>
+            </dl>
+          </section>
         </section>
       </div>
       <section id="dictionary" role="tabpanel" aria-labelledby="tab-dictionary" tabindex="0">
@@ -424,7 +456,8 @@
     </section>
 
     <section id="results" class="tab-panel" role="tabpanel" aria-labelledby="tab-results" tabindex="0">
-      <h2 class="results-heading">How the spare planes were used</h2>
+      <h2 class="results-heading">Python model results</h2>
+      <p class="source">The separate Excel Solver model optimizes monthly hub assignments and is available under Methodology. The map, grid, and calendar below all use the Python model.</p>
       <div class="takeaway" aria-label="Off-site dispatches in Run 5">
         <p class="amount">729</p>
         <div>
@@ -435,7 +468,7 @@
 
     <section class="panel" aria-labelledby="allocation-heading">
       <div class="panel-header">
-        <h3 id="allocation-heading">Monthly home bases</h3>
+        <h3 id="allocation-heading">Planned monthly home bases</h3>
         <div class="map-controls">
           <label class="month-control" for="month">Month
             <select id="month">
@@ -462,8 +495,15 @@
       <p id="dispatch-count" class="dispatch-count"></p>
       <noscript>Enable JavaScript to explore the monthly hub assignments.</noscript>
     </section>
-      <p class="source">The map and grid show planned home bases. The monthly dispatch count sums the daily dispatch records for the same month in the simulated 2027 run with forecast repositioning. Sources are the team dashboard Home Bases, Daily, and Scenarios exports.</p>
-      <section class="story chart-panel" aria-labelledby="daily-calendar-heading">
+      <p class="source">The map and grid show Python’s planned monthly home bases. The dispatch count sums the daily records for the selected month in Run 5. Sources are the Python dashboard’s Home Bases, Daily, and Scenarios exports.</p>
+      <div class="story chart-panel">
+        <h3>Home bases by aircraft and month</h3>
+        <p class="result-note">Five spares keep the same home hub all year. Shaded cells mark months when a spare changes hubs.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Full-year home-base chart">
+          <table class="home-grid" id="home-grid" aria-label="Home bases by aircraft and month"></table>
+        </div>
+      </div>
+      <section class="story chart-panel results-daily" aria-labelledby="daily-calendar-heading">
         <div class="calendar-header">
           <h3 id="daily-calendar-heading">Day-by-day spare aircraft calendar</h3>
           <div class="map-controls">
@@ -471,6 +511,7 @@
             <button type="button" id="calendar-playback" class="playback" aria-controls="calendar-chart calendar-details" hidden>Play year</button>
           </div>
         </div>
+        <p class="result-note">The calendar shows the daily simulation, including temporary repositioning beyond the monthly home-base plan and dispatches to cover individual disruptions.</p>
         <p class="result-note">Color shows where each aircraft was based that day. Each dark tick marks a dispatch to another airport. Choose a month for exact dates or view the full year for context.</p>
         <div class="chart-legend calendar-key" aria-label="Location and dispatch legend">
           <span data-location="DFW">DFW</span><span data-location="CLT">CLT</span><span data-location="ORD">ORD</span>
@@ -488,13 +529,6 @@
         </details>
         <p class="source">Recreated from the team dashboard’s Calendar and Storms exports for simulation run 2027.</p>
       </section>
-      <div class="story chart-panel">
-        <h3>Home bases by aircraft and month</h3>
-        <p class="result-note">Five spares keep the same home hub all year. Shaded cells mark months when a spare changes hubs.</p>
-        <div class="table-wrap" tabindex="0" role="region" aria-label="Full-year home-base chart">
-          <table class="home-grid" id="home-grid" aria-label="Home bases by aircraft and month"></table>
-        </div>
-      </div>
       <div class="story chart-panel">
         <div class="table-wrap">
           <table>
@@ -586,41 +620,54 @@
       <h2>Where’s the spare?</h2>
       <p>One backup plane. Two hubs. Three rounds. Pick where to park the spare before you find out which airport needs it. The fewer coins you spend, the better.</p>
       <p class="game-rules">First choice is free. Changing hubs between rounds costs 2 coins. Flying in a spare for one flight costs 3 coins. Canceling costs 6 coins.</p>
-      <div class="game-board" id="game-board" hidden>
-        <div class="game-bar">
-          <div class="cartoon-art game-plane-illustration" data-scene="spare-departs" aria-hidden="true"></div>
-          <h3 id="game-round" tabindex="-1"></h3>
-        </div>
-        <div class="game-tally">
-          <div class="game-meter"><span aria-hidden="true">🪙</span><div><p id="game-player-label">Your coins spent</p><output id="game-score" aria-labelledby="game-player-label"></output></div></div>
-          <div class="game-meter"><span aria-hidden="true">🏆</span><div><p id="game-best-label">Best possible so far</p><output id="game-best-score" aria-labelledby="game-best-label"></output></div></div>
-        </div>
-        <p class="game-best-note">The best score uses only the breakdowns you’ve seen, with hindsight.</p>
-        <div class="game-tip" role="group" aria-labelledby="game-tip-title">
-          <span class="game-tip-icon" id="game-tip-icon" data-speaker="neighbor" aria-hidden="true"></span>
-          <div class="game-speech">
-            <p class="game-tip-title" id="game-tip-title">Your next-door neighbor says</p>
-            <p id="game-hint" class="game-hint"></p>
+      <div class="game-layout" id="game-layout" hidden>
+        <div class="game-board" id="game-board">
+          <div class="game-bar">
+            <div class="cartoon-art game-plane-illustration" data-scene="spare-departs" aria-hidden="true"></div>
+            <h3 id="game-round" tabindex="-1"></h3>
+          </div>
+          <div class="game-tally">
+            <div class="game-meter"><span aria-hidden="true">🪙</span><div><p id="game-player-label">Your coins spent</p><output id="game-score" aria-labelledby="game-player-label"></output></div></div>
+            <div class="game-meter"><span aria-hidden="true">🏆</span><div><p id="game-best-label">Best possible so far</p><output id="game-best-score" aria-labelledby="game-best-label"></output></div></div>
+          </div>
+          <p class="game-best-note">The best score uses only the breakdowns you’ve seen, with hindsight.</p>
+          <div class="game-tip" role="group" aria-labelledby="game-tip-title">
+            <span class="game-tip-icon" id="game-tip-icon" data-speaker="neighbor" aria-hidden="true"></span>
+            <div class="game-speech">
+              <p class="game-tip-title" id="game-tip-title">Your next-door neighbor says</p>
+              <p id="game-hint" class="game-hint"></p>
+            </div>
+          </div>
+          <p class="game-location" id="game-location" hidden><span class="game-hangar" aria-hidden="true"></span><span id="game-base-label"></span></p>
+          <p id="game-message" class="game-message" role="status" tabindex="-1" hidden></p>
+          <div id="game-parking" class="game-actions" role="group" aria-label="Choose a home hub">
+            <button type="button" class="playback" data-hub="Charlotte"><span class="game-hangar" aria-hidden="true"></span> <span class="game-choice-label">Park in Charlotte · 0 coins</span></button>
+            <button type="button" class="playback" data-hub="Miami"><span class="game-hangar" aria-hidden="true"></span> <span class="game-choice-label">Park in Miami · 0 coins</span></button>
+          </div>
+          <div id="game-response" class="game-actions" role="group" aria-label="Respond to the breakdown" hidden>
+            <button type="button" id="game-dispatch" class="playback"><span aria-hidden="true">🛫</span> Fly it in · 3 coins</button>
+            <button type="button" id="game-cancel" class="playback game-secondary">Cancel · 6 coins</button>
+          </div>
+          <div class="game-lesson" id="game-lesson" hidden>
+            <h3>What optimization can solve</h3>
+            <p>Once all three breakdowns are known, optimization can check every hub plan and find the cheapest one. In real life, airlines plan before they know which planes will break down or how a storm will move. They can use forecasts and update the plan as conditions change.</p>
+          </div>
+          <div class="game-actions">
+            <button type="button" id="game-next" class="playback" hidden>Next round</button>
+            <button type="button" id="game-replay" class="playback" hidden>Play again</button>
           </div>
         </div>
-        <p class="game-location" id="game-location" hidden><span class="game-hangar" aria-hidden="true"></span><span id="game-base-label"></span></p>
-        <p id="game-message" class="game-message" role="status" tabindex="-1" hidden></p>
-        <div id="game-parking" class="game-actions" role="group" aria-label="Choose a home hub">
-          <button type="button" class="playback" data-hub="Charlotte"><span class="game-hangar" aria-hidden="true"></span> <span class="game-choice-label">Park in Charlotte · 0 coins</span></button>
-          <button type="button" class="playback" data-hub="Miami"><span class="game-hangar" aria-hidden="true"></span> <span class="game-choice-label">Park in Miami · 0 coins</span></button>
-        </div>
-        <div id="game-response" class="game-actions" role="group" aria-label="Respond to the breakdown" hidden>
-          <button type="button" id="game-dispatch" class="playback"><span aria-hidden="true">🛫</span> Fly it in · 3 coins</button>
-          <button type="button" id="game-cancel" class="playback game-secondary">Cancel · 6 coins</button>
-        </div>
-        <div class="game-lesson" id="game-lesson" hidden>
-          <h3>What optimization can solve</h3>
-          <p>Once all three breakdowns are known, optimization can check every hub plan and find the cheapest one. In real life, airlines plan before they know which planes will break down or how a storm will move. They can use forecasts and update the plan as conditions change.</p>
-        </div>
-        <div class="game-actions">
-          <button type="button" id="game-next" class="playback" hidden>Next round</button>
-          <button type="button" id="game-replay" class="playback" hidden>Play again</button>
-        </div>
+        <aside class="game-path" aria-labelledby="game-path-heading">
+          <h3 id="game-path-heading">Your spare’s path</h3>
+          <div class="game-path-diagram" aria-hidden="true">
+            <div class="game-path-months" id="game-path-months"></div>
+            <div class="game-path-hubs"><span>Charlotte</span><span>Miami</span></div>
+            <div class="game-path-plot" id="game-path-plot"></div>
+          </div>
+          <div class="game-path-key" aria-hidden="true"><span>Home hub</span><span>One-flight dispatch</span></div>
+          <p class="result-note" id="game-path-empty">Choose a hub to start the path.</p>
+          <ul class="game-path-log" id="game-path-log" aria-label="Spare movement by round" hidden></ul>
+        </aside>
       </div>
       <noscript>Enable JavaScript to play.</noscript>
       <p class="source">A simplified game with illustrative costs and disruptions.</p>
@@ -1057,12 +1104,12 @@
 
     const gameRounds = [
       { month: "January", speaker: "Your next-door neighbor says", portrait: "neighbor", hint: "My porch radar says Charlotte might be busy today.", breakdown: "Charlotte" },
-      { month: "June", speaker: "Someone in the coffee line says", portrait: "coffee", hint: "I’m putting my coffee money on Miami being busier.", breakdown: "Miami" },
-      { month: "September", speaker: "Your chatty seatmate says", portrait: "seatmate", hint: "Call it a hunch, but I think Charlotte will be busy again.", breakdown: "Miami" }
+      { month: "February", speaker: "Someone in the coffee line says", portrait: "coffee", hint: "I’m putting my coffee money on Miami being busier.", breakdown: "Miami" },
+      { month: "March", speaker: "Your chatty seatmate says", portrait: "seatmate", hint: "Call it a hunch, but I think Charlotte will be busy again.", breakdown: "Miami" }
     ];
     const gameCosts = { move: 2, dispatch: 3, cancel: 6 };
     const gameHubs = ["Charlotte", "Miami"];
-    const gameBoard = document.querySelector("#game-board");
+    const gameLayout = document.querySelector("#game-layout");
     const gameRoundHeading = document.querySelector("#game-round");
     const gameScore = document.querySelector("#game-score");
     const gameBestScore = document.querySelector("#game-best-score");
@@ -1078,7 +1125,78 @@
     const gameNext = document.querySelector("#game-next");
     const gameReplay = document.querySelector("#game-replay");
     const gameLesson = document.querySelector("#game-lesson");
-    const game = { round: 0, base: "", spent: 0, revealed: 0 };
+    const gamePathMonths = document.querySelector("#game-path-months");
+    const gamePathPlot = document.querySelector("#game-path-plot");
+    const gamePathLog = document.querySelector("#game-path-log");
+    const gamePathEmpty = document.querySelector("#game-path-empty");
+    const game = { round: 0, base: "", spent: 0, revealed: 0, path: [] };
+
+    for (const { month } of gameRounds) addElement(gamePathMonths, "span", month);
+
+    function drawGamePathLine(fromX, fromY, toX, toY, dispatch = false) {
+      const horizontal = fromY === toY;
+      const orientation = horizontal ? "horizontal" : "vertical";
+      const line = addElement(gamePathPlot, "span", "", `game-path-line ${orientation}${dispatch ? " dispatch" : ""}`);
+      line.style.left = `${Math.min(fromX, toX)}%`;
+      line.style.top = `${Math.min(fromY, toY)}%`;
+      if (horizontal) line.style.width = `${Math.abs(toX - fromX)}%`;
+      else line.style.height = `${Math.abs(toY - fromY)}%`;
+    }
+
+    function renderGamePath() {
+      gamePathPlot.replaceChildren();
+      gamePathLog.replaceChildren();
+      gamePathLog.hidden = game.path.length === 0;
+      gamePathEmpty.hidden = game.path.length > 0;
+      const roundX = (index) => (index + .5) * 100 / gameRounds.length;
+      const hubY = (hub) => hub === "Charlotte" ? 25 : 75;
+
+      for (const [index, entry] of game.path.entries()) {
+        const x = roundX(index);
+        const y = hubY(entry.base);
+        const prior = game.path[index - 1];
+        let description = `Parked in ${entry.base}`;
+
+        if (prior) {
+          const lastX = roundX(index - 1);
+          const lastY = hubY(prior.base);
+          if (lastY === y) {
+            drawGamePathLine(lastX, y, x, y);
+            description = `Stayed in ${entry.base}`;
+          } else {
+            const middle = (lastX + x) / 2;
+            drawGamePathLine(lastX, lastY, middle, lastY);
+            drawGamePathLine(middle, lastY, middle, y);
+            drawGamePathLine(middle, y, x, y);
+            description = `Moved from ${prior.base} to ${entry.base}`;
+          }
+        }
+
+        if (entry.outcome === "dispatch") {
+          const destination = gameRounds[index].breakdown;
+          const dispatchX = x + 6;
+          const dispatchY = hubY(destination);
+          drawGamePathLine(x, y, dispatchX, y, true);
+          drawGamePathLine(dispatchX, y, dispatchX, dispatchY, true);
+          const stop = addElement(gamePathPlot, "span", "", "game-path-marker dispatch");
+          stop.style.left = `${dispatchX}%`;
+          stop.style.top = `${dispatchY}%`;
+          description += ` · flew to ${destination} for one flight`;
+        } else if (entry.outcome === "cancel") {
+          description += " · flight canceled";
+        }
+
+        const current = index === game.path.length - 1;
+        const marker = addElement(gamePathPlot, "span", "", current ? "cartoon-art game-path-plane" : "game-path-marker");
+        marker.style.left = `${x}%`;
+        marker.style.top = `${y}%`;
+        if (current) marker.dataset.scene = "spare-departs";
+
+        const item = addElement(gamePathLog, "li");
+        addElement(item, "strong", `${gameRounds[index].month} `);
+        addElement(item, "span", description);
+      }
+    }
 
     function gameMoveCost(previous, hub) {
       return previous && previous !== hub ? gameCosts.move : 0;
@@ -1104,6 +1222,7 @@
       gameLocation.hidden = !game.base;
       gameLocation.dataset.hub = game.base;
       gameBaseLabel.textContent = game.base ? `Spare based in ${game.base}` : "";
+      renderGamePath();
     }
 
     function showGameRound() {
@@ -1144,6 +1263,7 @@
         game.spent += moveCost;
         game.base = hub;
         game.revealed = game.round + 1;
+        game.path.push({ base: hub, outcome: "" });
         gameParking.hidden = true;
         let message = moveCost ? `Moving the spare cost ${coinText(moveCost)}. ` : "";
         message += `A plane breaks down in ${affected}. `;
@@ -1161,19 +1281,20 @@
       });
     }
 
-    function respondToGameBreakdown(cost, message) {
+    function respondToGameBreakdown(cost, message, outcome) {
       if (gameResponse.hidden) return;
       game.spent += cost;
+      game.path.at(-1).outcome = outcome;
       gameMessage.textContent = message;
       finishGameRound();
       gameMessage.focus();
     }
 
     document.querySelector("#game-dispatch").addEventListener("click", () => {
-      respondToGameBreakdown(gameCosts.dispatch, "The spare flies in and the passengers board. Its home hub stays the same for the next round.");
+      respondToGameBreakdown(gameCosts.dispatch, "The spare flies in and the passengers board. Its home hub stays the same for the next round.", "dispatch");
     });
     document.querySelector("#game-cancel").addEventListener("click", () => {
-      respondToGameBreakdown(gameCosts.cancel, "The flight is canceled. The spare stays at its home hub.");
+      respondToGameBreakdown(gameCosts.cancel, "The flight is canceled. The spare stays at its home hub.", "cancel");
     });
 
     gameNext.addEventListener("click", () => {
@@ -1202,13 +1323,13 @@
     });
 
     gameReplay.addEventListener("click", () => {
-      Object.assign(game, { round: 0, base: "", spent: 0, revealed: 0 });
+      Object.assign(game, { round: 0, base: "", spent: 0, revealed: 0, path: [] });
       showGameRound();
       gameRoundHeading.focus();
     });
 
     showGameRound();
-    gameBoard.hidden = false;
+    gameLayout.hidden = false;
   </script>
 </body>
 </html>
