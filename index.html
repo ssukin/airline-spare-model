@@ -41,11 +41,17 @@
     .story ul { margin: .4rem 0 0; padding-left: 1.15rem; }
     .story li + li { margin-top: .3rem; }
     .story-section { margin-top: 1.05rem; }
-    .problem-cartoon { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.3rem, 1.4vw, .75rem); max-width: 48rem; margin-top: .75rem; }
+    #problem p { max-width: none; }
+    .problem-cartoon { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(.3rem, 1.4vw, .75rem); margin-top: .75rem; }
     .problem-cartoon figure { margin: 0; padding: .45rem .5rem .6rem; border: 1px solid var(--line); border-radius: .5rem; background: #eef6f7; }
     .cartoon-art { aspect-ratio: 1; background: url("spare-plane-cartoon-v2.png") no-repeat 0% 50% / 300% 100%; }
     .cartoon-art[data-scene="spare-departs"] { background-position-x: 100%; }
-    .cartoon-art[data-scene="passengers-board"] { background-position-x: 50%; }
+    .cartoon-flight { aspect-ratio: 1; background: url("spare-flight-scenes.png") no-repeat left center / 200% 100%; }
+    .cartoon-flight-arrival { background-position-x: right; }
+    .cartoon-hangars { position: relative; container-type: inline-size; }
+    .cartoon-hangars img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; }
+    .cartoon-hub-labels { position: absolute; top: 20.9%; inset-inline: 0; display: grid; grid-template-columns: repeat(3, 1fr); place-items: center; transform: translateY(-50%); color: #19424b; font-size: clamp(.625rem, 6.6cqi, 1.1rem); font-weight: 850; line-height: 1; }
+    .cartoon-hub-labels:last-child { top: 60.2%; }
     .problem-cartoon figcaption { color: #284656; text-align: center; font-size: clamp(.75rem, 1.8vw, .92rem); font-weight: 650; line-height: 1.3; }
     .formulation { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem 1.4rem; margin-top: 1rem; }
     .formulation > section { border-top: 1px solid var(--line); padding-top: .7rem; }
@@ -269,6 +275,7 @@
     noscript { display: block; padding: 1rem 1.15rem; }
     @media (max-width: 780px) {
       .game-layout { grid-template-columns: 1fr; }
+      .problem-cartoon { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 680px) {
       main { width: calc(100% - 1.25rem); margin-top: 1.25rem; }
@@ -318,9 +325,17 @@
       <h2>Problem</h2>
       <p id="problem-question">Where should spare planes come from to minimize costs?</p>
       <div class="problem-cartoon" role="group" aria-labelledby="problem-question">
-        <figure><div class="cartoon-art" aria-hidden="true"></div><figcaption>A storm holds up the incoming plane, or it breaks down.</figcaption></figure>
-        <figure><div class="cartoon-art" data-scene="spare-departs" aria-hidden="true"></div><figcaption>A different plane, the spare, flies in from an airline hub. American Airlines holds 8 spare planes as part of its fleet.</figcaption></figure>
-        <figure><div class="cartoon-art" data-scene="passengers-board" aria-hidden="true"></div><figcaption>The passengers board the spare and fly out.</figcaption></figure>
+        <figure>
+          <div class="cartoon-hangars">
+            <img src="parked-spare-plane.png" alt="Eight spare planes in six hangars. DFW and CLT each have two. PHX, ORD, MIA, and PHL each have one.">
+            <div class="cartoon-hub-labels" aria-hidden="true"><span>DFW</span><span>PHX</span><span>ORD</span></div>
+            <div class="cartoon-hub-labels" aria-hidden="true"><span>MIA</span><span>CLT</span><span>PHL</span></div>
+          </div>
+          <figcaption>American Airlines holds 8 spare planes as part of its fleet.</figcaption>
+        </figure>
+        <figure><div class="cartoon-art" aria-hidden="true"></div><figcaption>A storm holds up an incoming plane, or it breaks down.</figcaption></figure>
+        <figure><div class="cartoon-flight" role="img" aria-label="A little plane waves from the hub hangar as the green spare takes off."></div><figcaption>A different plane, the spare, flies in from an airline hub.</figcaption></figure>
+        <figure><div class="cartoon-flight cartoon-flight-arrival" role="img" aria-label="At the destination airport terminal, passengers head for the green spare’s boarding stairs."></div><figcaption>The passengers board the spare and fly out.</figcaption></figure>
       </div>
       <div class="story-section">
         <h3>Why optimization?</h3>
